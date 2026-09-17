@@ -590,6 +590,13 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
       return xfr::log_level_t::info;
   }();
 
+  if (verbose)
+    spdlog::set_level(spdlog::level::debug);
+  else if (quiet)
+    spdlog::set_level(spdlog::level::err);
+  else
+    spdlog::set_level(spdlog::level::info);
+
   // set the output format based on combination of user options
   outopts.outfmt = [&] {
     if (outfmt_bed) {
