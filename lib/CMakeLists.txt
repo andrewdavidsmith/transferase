@@ -63,6 +63,7 @@ target_link_libraries(transferase_system PUBLIC
   OpenSSL::SSL
   OpenSSL::Crypto
   LIBDEFLATE::LIBDEFLATE
+  spdlog::spdlog
 )
 
 if(PACKAGE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")  # packaging and macOS
