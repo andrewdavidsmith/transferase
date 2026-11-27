@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  NCURSES_VERSION: 6.5
+  NCURSES_VERSION: 6.6
   OPENSSL_VERSION: 3.4.0
 
 jobs:
