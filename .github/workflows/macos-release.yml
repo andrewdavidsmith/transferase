@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
 
 env:
-  NCURSES_VERSION: 6.6
+  NCURSES_VERSION: 6.5
   OPENSSL_VERSION: 3.4.0
 
 jobs:
   build-macos-releases:
     strategy:
       matrix:
-        os: [macos-26-intel, macos-26]
+        os: [macos-15-intel, macos-14]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -43,7 +43,7 @@ jobs:
           mkdir build && cd build
           # Configure with all those options...
           cat ${GITHUB_WORKSPACE}/data/openssl_options.txt | \
-          xargs ../Configure --prefix=/tmp/openssl_custom CC=gcc-15 CXX=g++-15
+          xargs ../Configure --prefix=/tmp/openssl_custom CC=gcc-14 CXX=g++-14
           # Build the library
           make -j4 \
           CFLAGS="-Wall -Os -fomit-frame-pointer -ffunction-sections -fdata-sections -mmacosx-version-min=13" \
@@ -65,14 +65,14 @@ jobs:
           --without-cxx-binding \
           --disable-widec \
           --prefix=/tmp/ncurses_custom \
-          CC=gcc-15 \
-          CXX=g++-15
+          CC=gcc-14 \
+          CXX=g++-14
           # Copy the fallback defs into place
           cp ${GITHUB_WORKSPACE}/data/fallback.c ncurses
           # Build and install
           make -j4 \
-          CC=gcc-15 \
-          CXX=g++-15 \
+          CC=gcc-14 \
+          CXX=g++-14 \
           CFLAGS="-Wall -O2 -DNDEBUG -ffunction-sections -fdata-sections -mmacosx-version-min=13" \
           CXXFLAGS="-Wall -O2 -DNDEBUG -ffunction-sections -fdata-sections -mmacosx-version-min=13"
           make install
@@ -86,7 +86,7 @@ jobs:
           -DCMAKE_EXE_LINKER_FLAGS="-L$(brew --prefix)/lib" \
           -DZLIB_LIBRARY=$(brew --prefix zlib)/lib/libz.a \
           -DUSE_XTERM=on \
-          -DCMAKE_CXX_COMPILER=g++-15 \
+          -DCMAKE_CXX_COMPILER=g++-14 \
           -DPACKAGE=on \
           -DCMAKE_BUILD_TYPE=Release
       - name: Get version number
@@ -110,7 +110,7 @@ jobs:
             build/cli/xfr_${{ steps.vars.outputs.arch }}
   package:
     needs: build-macos-releases
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
       - name: Update Homebrew
