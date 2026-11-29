@@ -6,6 +6,9 @@ on:
 env:
   NCURSES_VERSION: 6.5
   OPENSSL_VERSION: 3.4.0
+  LIBICONV_VERSION: 1.19
+  CC: gcc-15
+  CXX: g++-15
 
 jobs:
   build-macos-releases:
@@ -75,6 +78,28 @@ jobs:
           CXX=g++-14 \
           CFLAGS="-Wall -O2 -DNDEBUG -ffunction-sections -fdata-sections -mmacosx-version-min=13" \
           CXXFLAGS="-Wall -O2 -DNDEBUG -ffunction-sections -fdata-sections -mmacosx-version-min=13"
+          make install
+      - name: Build libiconv
+        # ADS: Need to build libiconv because on newer macOS the function names
+        # are different in the builds of c++ standard libraries (e.g.,
+        # libiconv_open vs. iconv_open)
+        run: |
+          # Get the source and make a build dir
+          cd /tmp
+          wget -nv https://ftp.gnu.org/pub/gnu/libiconv/libiconv-${LIBICONV_VERSION}.tar.gz
+          tar -xf libiconv-${LIBICONV_VERSION}.tar.gz
+          cd libiconv-${LIBICONV_VERSION}
+          sed -i.1 "s/^\(\#define iconv[^ \t]*[ \t]*libiconv\)/\/\/ \1/g" include/iconv.h.build.in
+          sed -i.1 "s/^\(\#define iconv[^ \t]*[ \t]*libiconv\)/\/\/ \1/g" include/iconv.h.in
+          mkdir build && cd build
+          # Configure the library
+          ../configure --enable-static --prefix=/tmp/libiconv_custom CC=${CC} CXX=${CXX}
+          # Build the library
+          make -j4 \
+          CC=${CC} \
+          CXX=${CXX} \
+          CFLAGS="-Wall -Os -fomit-frame-pointer -ffunction-sections -fdata-sections -mmacosx-version-min=13" \
+          CXXFLAGS="-Wall -Os -fomit-frame-pointer -ffunction-sections -fdata-sections -mmacosx-version-min=13"
           make install
       - name: Configure transferase
         run: |
