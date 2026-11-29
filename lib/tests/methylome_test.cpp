@@ -70,8 +70,8 @@ change_permissions_to_write(const std::filesystem::path &dir)
 }
 
 [[nodiscard]] auto
-write_should_fail(const std::filesystem::path &dir,
-                  std::error_code &ec) -> bool {
+write_should_fail(const std::filesystem::path &dir, std::error_code &ec)
+  -> bool {
   bool write_failed = false;
   std::filesystem::path file = dir / "test_file.txt";
   std::ofstream test_file(file);

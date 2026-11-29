@@ -35,10 +35,11 @@
 namespace transferase {
 
 [[nodiscard]] auto
-download_http(
-  const std::string &host, const std::string &port, const std::string &target,
-  const std::string &outfile, const std::chrono::microseconds timeout,
-  const bool show_progress = false) -> std::tuple<http_header, std::error_code>;
+download_http(const std::string &host, const std::string &port,
+              const std::string &target, const std::string &outfile,
+              const std::chrono::microseconds timeout,
+              const bool show_progress = false)
+  -> std::tuple<http_header, std::error_code>;
 
 [[nodiscard]] auto
 download_header_http(const std::string &host, const std::string &port,

@@ -58,8 +58,8 @@
 namespace transferase {
 
 [[nodiscard]] static auto
-get_daemon_filename(const std::string &filename,
-                    std::error_code &ec) -> std::string {
+get_daemon_filename(const std::string &filename, std::error_code &ec)
+  -> std::string {
   static constexpr auto system_dir = "/var/tmp/transferase";
   auto dirname = server_config::get_default_config_dir(ec);
   if (dirname.empty() || ec)
@@ -80,8 +80,8 @@ get_daemon_stdout_filename(std::error_code &error) -> std::string {
 }
 
 static auto
-write_pid_to_file(const std::string &pid_filename,
-                  std::error_code &ec) -> void {
+write_pid_to_file(const std::string &pid_filename, std::error_code &ec)
+  -> void {
   auto &lgr = logger::instance();
   const auto pid_file_exists = std::filesystem::exists(pid_filename, ec);
   if (ec) {

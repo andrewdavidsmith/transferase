@@ -38,8 +38,8 @@ generate_temp_filename_cli(const std::string &prefix,
 generate_unique_dir_name_cli() -> std::string;
 
 auto
-remove_directories_cli(const std::string &dirname,
-                       std::error_code &error) -> void;
+remove_directories_cli(const std::string &dirname, std::error_code &error)
+  -> void;
 
 auto
 remove_file_cli(const std::string &filename, std::error_code &error) -> void;

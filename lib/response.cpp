@@ -38,8 +38,8 @@
 namespace transferase {
 
 [[nodiscard]] auto
-compose(char *first, const char *last,
-        const response_header &hdr) noexcept -> std::error_code {
+compose(char *first, const char *last, const response_header &hdr) noexcept
+  -> std::error_code {
   // ADS: use to_chars here
   const auto s = std::format("{}\t{}\t{}\t{}\t{}\n", hdr.status.value(),
                              VERSION, hdr.cols, hdr.rows, hdr.n_bytes);
@@ -52,8 +52,8 @@ compose(char *first, const char *last,
 }
 
 [[nodiscard]] auto
-parse(const char *first, const char *last,
-      response_header &hdr) noexcept -> std::error_code {
+parse(const char *first, const char *last, response_header &hdr) noexcept
+  -> std::error_code {
   static constexpr auto delim = '\t';
   static constexpr auto term = '\n';
 
@@ -124,8 +124,8 @@ compose(
 }
 
 [[nodiscard]] auto
-parse(const response_header_buffer &buf,
-      response_header &hdr) noexcept -> std::error_code {
+parse(const response_header_buffer &buf, response_header &hdr) noexcept
+  -> std::error_code {
   return parse(std::data(buf), std::data(buf) + resp_hdr_sz, hdr);
 }
 

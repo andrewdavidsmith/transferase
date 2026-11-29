@@ -38,14 +38,14 @@
 namespace transferase {
 
 auto
-operator<<(std::ostream &o,
-           const transferase::output_format_t &of) -> std::ostream & {
+operator<<(std::ostream &o, const transferase::output_format_t &of)
+  -> std::ostream & {
   return o << static_cast<int>(std::to_underlying(of));
 }
 
 auto
-operator>>(std::istream &in,
-           transferase::output_format_t &of) -> std::istream & {
+operator>>(std::istream &in, transferase::output_format_t &of)
+  -> std::istream & {
   constexpr auto is_digit = [](const auto c) {
     return std::isdigit(static_cast<unsigned char>(c));
   };

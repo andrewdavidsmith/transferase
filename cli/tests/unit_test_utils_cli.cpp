@@ -33,8 +33,8 @@
 #include <string>
 
 [[nodiscard]] auto
-files_are_identical_cli(const std::string &fn1,
-                        const std::string &fn2) -> bool {
+files_are_identical_cli(const std::string &fn1, const std::string &fn2)
+  -> bool {
   std::ifstream f1(fn1, std::ifstream::binary);
   if (!f1)
     return false;
@@ -46,8 +46,8 @@ files_are_identical_cli(const std::string &fn1,
 }
 
 [[nodiscard]] auto
-generate_temp_filename_cli(const std::string &prefix,
-                           const std::string &suffix) -> std::string {
+generate_temp_filename_cli(const std::string &prefix, const std::string &suffix)
+  -> std::string {
   const auto millis = std::chrono::duration_cast<std::chrono::milliseconds>(
                         std::chrono::system_clock::now().time_since_epoch())
                         .count();
@@ -74,8 +74,8 @@ generate_unique_dir_name_cli() -> std::string {
 }
 
 auto
-remove_directories_cli(const std::string &dirname,
-                       std::error_code &error) -> void {
+remove_directories_cli(const std::string &dirname, std::error_code &error)
+  -> void {
   const auto dir_exists = std::filesystem::exists(dirname, error);
   if (error || !dir_exists)
     return;

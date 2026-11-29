@@ -134,8 +134,8 @@ skip_absent_cpgs(const std::uint64_t end_pos, const genome_index_data::vec &idx,
 }
 
 static inline auto
-get_ch_id(const genome_index_metadata &meta,
-          const std::string &chrom_name) -> std::int32_t {
+get_ch_id(const genome_index_metadata &meta, const std::string &chrom_name)
+  -> std::int32_t {
   const auto ch_id = meta.chrom_index.find(chrom_name);
   if (ch_id == cend(meta.chrom_index))
     return -1;
@@ -145,8 +145,8 @@ get_ch_id(const genome_index_metadata &meta,
 // ADS: this function is tied to the specifics of dnmtools::xcounts
 // code, and likely needs a review
 static auto
-verify_header_line(const genome_index_metadata &meta,
-                   const std::string &line) -> std::error_code {
+verify_header_line(const genome_index_metadata &meta, const std::string &line)
+  -> std::error_code {
   using namespace std::literals;  // NOLINT
   static constexpr auto DNMTOOLS_IDENTIFIER = "#DNMTOOLS"sv;
   // ignore the version line and the header end line

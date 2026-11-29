@@ -53,8 +53,8 @@ split_equals(const std::string &line, std::error_code &error) noexcept
 }
 
 auto
-validate_output_directory(const std::string &dirname,
-                          std::error_code &error) -> void {
+validate_output_directory(const std::string &dirname, std::error_code &error)
+  -> void {
   auto &lgr = transferase::logger::instance();
   const bool dir_exists = std::filesystem::exists(dirname, error);
   if (error) {

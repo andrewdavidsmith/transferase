@@ -50,8 +50,8 @@ push_buffer(auto &a, const auto b, auto &e, const std::uint32_t val) -> void {
 }
 
 static inline auto
-push_buffer(auto &a, const auto b, auto &e,
-            const std::floating_point auto val) -> void {
+push_buffer(auto &a, const auto b, auto &e, const std::floating_point auto val)
+  -> void {
   auto tcr = std::to_chars(a, b, val, std::chars_format::general, 6);
   e = e != std::errc{} ? e : tcr.ec;
   a = tcr.ptr;
@@ -76,8 +76,8 @@ push_buffer(auto &a, const auto b, [[maybe_unused]] auto &e,
 }
 
 static inline auto
-push_buffer(auto &a, const auto b, [[maybe_unused]] auto &e,
-            const char val) -> void {
+push_buffer(auto &a, const auto b, [[maybe_unused]] auto &e, const char val)
+  -> void {
   if (a != b)
     *a++ = val;
 }

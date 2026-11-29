@@ -76,8 +76,8 @@ namespace transferase {
 
 template <typename T>
 [[nodiscard]] auto
-libdeflate_compress(const T &in,
-                    std::vector<std::uint8_t> &out) -> std::error_code {
+libdeflate_compress(const T &in, std::vector<std::uint8_t> &out)
+  -> std::error_code {
   static constexpr int compression_level = 1;  // level 1 is fastest
   auto compressor = libdeflate_alloc_compressor(compression_level);
   if (!compressor)
@@ -106,8 +106,8 @@ libdeflate_compress(const T &in,
 
 template <typename T>
 [[nodiscard]] static inline auto
-libdeflate_decompress(std::vector<std::uint8_t> &in,
-                      T &out) -> std::error_code {
+libdeflate_decompress(std::vector<std::uint8_t> &in, T &out)
+  -> std::error_code {
   auto decompressor = libdeflate_alloc_decompressor();
   if (!decompressor)
     return libdeflate_error_code::decompression_failed;

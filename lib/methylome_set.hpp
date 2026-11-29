@@ -53,8 +53,8 @@ struct methylome_set {
   // clang-format on
 
   [[nodiscard]] auto
-  get_methylome(const std::string &accession,
-                std::error_code &ec) -> std::shared_ptr<methylome>;
+  get_methylome(const std::string &accession, std::error_code &ec)
+    -> std::shared_ptr<methylome>;
 
   static constexpr std::uint32_t default_max_live_methylomes{128};
 

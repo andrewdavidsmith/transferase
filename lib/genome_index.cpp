@@ -128,8 +128,9 @@ genome_index::files_exist(const std::string &directory,
 }
 
 [[nodiscard]] auto
-genome_index::parse_genome_name(
-  const std::string &filename, std::error_code &error) noexcept -> std::string {
+genome_index::parse_genome_name(const std::string &filename,
+                                std::error_code &error) noexcept
+  -> std::string {
   using std::string_literals::operator""s;
   using std::literals::string_view_literals::operator""sv;
   // clang-format off

@@ -53,8 +53,8 @@ struct genomic_interval {
 
 #ifndef TRANSFERASE_NOEXCEPT
   [[nodiscard]] static auto
-  read(const genome_index &index,
-       const std::string &filename) -> std::vector<genomic_interval> {
+  read(const genome_index &index, const std::string &filename)
+    -> std::vector<genomic_interval> {
     std::error_code ec;
     auto intervals = read(index, filename, ec);
     if (ec)

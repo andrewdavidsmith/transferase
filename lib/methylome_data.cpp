@@ -58,8 +58,9 @@
 namespace transferase {
 
 [[nodiscard]] auto
-methylome_data::get_n_cpgs_from_file(
-  const std::string &filename, std::error_code &ec) noexcept -> std::uint32_t {
+methylome_data::get_n_cpgs_from_file(const std::string &filename,
+                                     std::error_code &ec) noexcept
+  -> std::uint32_t {
   const auto filesize = std::filesystem::file_size(filename, ec);
   if (ec)
     return 0;
@@ -331,9 +332,9 @@ get_levels_impl(
 
 template <>
 [[nodiscard]] auto
-methylome_data::get_levels<level_element_t>(const std::uint32_t bin_size,
-                                            const genome_index &index)
-  const noexcept -> level_container<level_element_t> {
+methylome_data::get_levels<level_element_t>(
+  const std::uint32_t bin_size, const genome_index &index) const noexcept
+  -> level_container<level_element_t> {
   return get_levels_impl<level_element_t>(bin_size, index, cpgs);
 }
 
@@ -464,10 +465,10 @@ get_levels_impl(
 
 template <>
 [[nodiscard]] auto
-methylome_data::get_levels<level_element_t>(const std::uint32_t window_size,
-                                            const std::uint32_t window_step,
-                                            const genome_index &index)
-  const noexcept -> level_container<level_element_t> {
+methylome_data::get_levels<level_element_t>(
+  const std::uint32_t window_size, const std::uint32_t window_step,
+  const genome_index &index) const noexcept
+  -> level_container<level_element_t> {
   return get_levels_impl<level_element_t>(window_size, window_step, index,
                                           cpgs);
 }
