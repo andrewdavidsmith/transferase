@@ -17,11 +17,11 @@
 
 namespace transferase {
 
-static constexpr std::uint32_t request_buffer_size{512};
+static constexpr std::uint32_t request_buffer_size{2048};
 typedef std::array<char, request_buffer_size> request_buffer;
 
 struct request {
-  static constexpr auto max_methylomes_per_request = 50;
+  static constexpr auto max_methylomes_per_request = 200;
   static constexpr auto max_intervals_default = 2'000'000;
   static constexpr auto min_bin_size_default = 100;
   static constexpr auto min_window_size_default = 100;
