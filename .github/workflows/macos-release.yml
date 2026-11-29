@@ -90,18 +90,21 @@ jobs:
           wget -nv https://ftp.gnu.org/pub/gnu/libiconv/libiconv-${LIBICONV_VERSION}.tar.gz
           tar -xf libiconv-${LIBICONV_VERSION}.tar.gz
           cd libiconv-${LIBICONV_VERSION}
+          # Comment out the offending #defines
           sed -i.1 "s/^\(\#define iconv[^ \t]*[ \t]*libiconv\)/\/\/ \1/g" include/iconv.h.build.in
           sed -i.1 "s/^\(\#define iconv[^ \t]*[ \t]*libiconv\)/\/\/ \1/g" include/iconv.h.in
           mkdir build && cd build
-          # Configure the library
+          # Configure, build and install
           ../configure --enable-static --prefix=/tmp/libiconv_custom CC=${CC} CXX=${CXX}
-          # Build the library
           make -j4 \
           CC=${CC} \
           CXX=${CXX} \
-          CFLAGS="-Wall -Os -fomit-frame-pointer -ffunction-sections -fdata-sections -mmacosx-version-min=13" \
-          CXXFLAGS="-Wall -Os -fomit-frame-pointer -ffunction-sections -fdata-sections -mmacosx-version-min=13"
-          make install
+          CFLAGS="-Wall -O2 -fomit-frame-pointer -ffunction-sections -fdata-sections -mmacosx-version-min=13"
+          # make install
+          make install-lib
+          # Remove the dynamic libs because find_package(Iconv) doesn't respect
+          # instruction to use static libs
+          rm /tmp/libiconv_custom/lib/*.dylib /tmp/libiconv_custom/lib/*.la
       - name: Configure transferase
         run: |
           cmake -B build \
@@ -111,6 +114,7 @@ jobs:
           -DCMAKE_CXX_FLAGS="-I$(brew --prefix)/include" \
           -DCMAKE_EXE_LINKER_FLAGS="-L$(brew --prefix)/lib" \
           -DZLIB_LIBRARY=$(brew --prefix zlib)/lib/libz.a \
+          -DIconv_ROOT="/tmp/libiconv_custom" \
           -DUSE_XTERM=on \
           -DCMAKE_CXX_COMPILER=g++-14 \
           -DPACKAGE=on \
