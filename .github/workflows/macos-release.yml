@@ -22,7 +22,8 @@ jobs:
         run: brew untap aws/tap && brew update
       - name: Install dependencies
         run: |
-          brew install zlib
+          # ADS: mawk is needed to configure the ncurses build for some reason
+          brew install zlib mawk
       - name: Build and install libdeflate
         run: |
           git clone https://github.com/ebiggers/libdeflate.git
