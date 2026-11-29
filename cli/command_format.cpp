@@ -435,7 +435,7 @@ command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     return EXIT_FAILURE;
   }
 
-  xfr::log_args<transferase::log_level_t::info>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Config dir", config_dir},
     {"Index dir", index_dir},
     {"Genome name", genome_name},

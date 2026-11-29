@@ -156,7 +156,7 @@ command_check_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   else
     genome_names = {genome_name_arg};
 
-  xfr::log_args<xfr::log_level_t::info>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Index directory", index_dir},
     {"Genomes", join_with(genome_names, ',')},
     {"Methylome directory", methylome_dir},

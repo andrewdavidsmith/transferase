@@ -115,7 +115,7 @@ command_index_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     lgr.error("Failure initializing logging: {}.", lgr.get_status());
     return EXIT_FAILURE;
   }
-  xfr::log_args<xfr::log_level_t::info>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Genome", genome_filename},
     {"Index directory", index_directory},
   });

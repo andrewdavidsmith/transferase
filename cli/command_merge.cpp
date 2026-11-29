@@ -126,7 +126,7 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   }
 
   const auto n_methylomes = std::size(methylome_names);
-  xfr::log_args<xfr::log_level_t::info>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Output directory", methylome_outdir},
     {"Merged methylome name", merged_name},
     {"Methylome directory", methylome_dir},
@@ -140,7 +140,7 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     filenames_to_log.emplace_back(std::format("Methylome{}", i), filename);
     ++i;
   }
-  xfr::log_args<xfr::log_level_t::debug>(filenames_to_log);
+  xfr::log_args(filenames_to_log);
 
   std::error_code error;
   double read_time{};
@@ -208,7 +208,7 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     {"write time", std::format("{:.3}s", write_time)},
     // clang-format on
   };
-  xfr::log_args<xfr::log_level_t::debug>(timing_to_log);
+  xfr::log_args(timing_to_log);
 
   return EXIT_SUCCESS;
 }

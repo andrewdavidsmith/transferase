@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2026 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "command_query.hpp"
 
@@ -160,7 +139,8 @@ read_intervals(const xfr::genome_index &index,
   auto &lgr = xfr::logger::instance();
   auto intervals = xfr::genomic_interval::read(index, intervals_file, error);
   if (error) {
-    lgr.error("Failed to read intervals file {}: {}", intervals_file, error);
+    lgr.error(std::format("Failed to read intervals file {}: {}",
+                          intervals_file, error));
     return {};
   }
   if (!xfr::genomic_interval::are_sorted(intervals)) {
@@ -590,13 +570,6 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
       return xfr::log_level_t::info;
   }();
 
-  if (verbose)
-    spdlog::set_level(spdlog::level::debug);
-  else if (quiet)
-    spdlog::set_level(spdlog::level::err);
-  else
-    spdlog::set_level(spdlog::level::info);
-
   // set the output format based on combination of user options
   outopts.outfmt = [&] {
     if (outfmt_bed) {
@@ -710,7 +683,7 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
     return EXIT_FAILURE;
   }
 
-  xfr::log_args<xfr::log_level_t::debug>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Config dir", cfg.config_dir},
     {"Server", cfg.hostname},
     {"Port", cfg.port},

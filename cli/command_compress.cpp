@@ -124,7 +124,7 @@ command_compress_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     return EXIT_FAILURE;
   }
 
-  xfr::log_args<xfr::log_level_t::info>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Methylome input directory", methylome_dir},
     {"Methylome output directory", methylome_outdir},
     {"Methylome name", methylome_name},

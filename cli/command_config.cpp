@@ -227,7 +227,7 @@ command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   constexpr auto or_none = [](const auto &s) {
     return s.empty() ? std::string{"none specified"} : s;
   };
-  xfr::log_args<transferase::log_level_t::info>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Config dir", or_none(cfg.config_dir)},
     {"Hostname", or_none(cfg.hostname)},
     {"Port", or_none(cfg.port)},

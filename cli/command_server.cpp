@@ -210,7 +210,7 @@ command_server_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     lgr.warning("Version ({}) not the same as found in config file ({})",
                 VERSION, cfg.version);
 
-  xfr::log_args<transferase::log_level_t::info>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Config file", config_file},
     {"VERSION", VERSION},
     {"Version from config file", cfg.version},
