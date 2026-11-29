@@ -149,8 +149,8 @@ methylome::files_exist(const std::string &directory,
 }
 
 [[nodiscard]] auto
-methylome::list(const std::string &dirname,
-                std::error_code &error) noexcept -> std::vector<std::string> {
+methylome::list(const std::string &dirname, std::error_code &error) noexcept
+  -> std::vector<std::string> {
   using dir_itr_type = std::filesystem::directory_iterator;
   auto dir_itr = dir_itr_type(dirname, error);
   if (error)
@@ -200,9 +200,10 @@ methylome::parse_methylome_name(const std::string &filename) noexcept
 /// @brief Get the genome information associated with the given methylome
 /// name, without instantiating a methylome object.
 [[nodiscard]] auto
-methylome::get_genome_info(
-  const std::string &methylome_dir, const std::string &methylome_name,
-  std::error_code &error) noexcept -> std::tuple<std::string, std::uint64_t> {
+methylome::get_genome_info(const std::string &methylome_dir,
+                           const std::string &methylome_name,
+                           std::error_code &error) noexcept
+  -> std::tuple<std::string, std::uint64_t> {
   assert(!methylome_name.empty());
   const auto meta =
     methylome_metadata::read(methylome_dir, methylome_name, error);

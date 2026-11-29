@@ -67,9 +67,10 @@ public:
   // intervals: takes a query, genome name specified
   template <typename lvl_elem_t>
   [[nodiscard]] auto
-  get_levels(
-    const std::string &genome, const std::vector<std::string> &methylome_names,
-    const query_container &query) const -> level_container<lvl_elem_t> {
+  get_levels(const std::string &genome,
+             const std::vector<std::string> &methylome_names,
+             const query_container &query) const
+    -> level_container<lvl_elem_t> {
     request_type_code req_type = request_type_code::intervals;
     if constexpr (std::is_same_v<lvl_elem_t, level_element_covered_t>)
       req_type = request_type_code::intervals_covered;
@@ -111,9 +112,10 @@ public:
   // bins: takes a bin size
   template <typename lvl_elem_t>
   [[nodiscard]] auto
-  get_levels(
-    const std::string &genome, const std::vector<std::string> &methylome_names,
-    const std::uint32_t bin_size) const -> level_container<lvl_elem_t> {
+  get_levels(const std::string &genome,
+             const std::vector<std::string> &methylome_names,
+             const std::uint32_t bin_size) const
+    -> level_container<lvl_elem_t> {
     request_type_code req_type = request_type_code::bins;
     if constexpr (std::is_same_v<lvl_elem_t, level_element_covered_t>)
       req_type = request_type_code::bins_covered;
@@ -132,10 +134,11 @@ public:
   // windows: takes a window size and step
   template <typename lvl_elem_t>
   [[nodiscard]] auto
-  get_levels(
-    const std::string &genome, const std::vector<std::string> &methylome_names,
-    const std::uint32_t window_size,
-    const std::uint32_t window_step) const -> level_container<lvl_elem_t> {
+  get_levels(const std::string &genome,
+             const std::vector<std::string> &methylome_names,
+             const std::uint32_t window_size,
+             const std::uint32_t window_step) const
+    -> level_container<lvl_elem_t> {
     request_type_code req_type = request_type_code::windows;
     if constexpr (std::is_same_v<lvl_elem_t, level_element_covered_t>)
       req_type = request_type_code::windows_covered;

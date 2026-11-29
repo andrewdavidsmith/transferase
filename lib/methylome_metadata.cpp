@@ -51,8 +51,8 @@ methylome_metadata::init_env() -> std::error_code {
 }
 
 [[nodiscard]] auto
-methylome_metadata::read(const std::string &json_filename,
-                         std::error_code &ec) -> methylome_metadata {
+methylome_metadata::read(const std::string &json_filename, std::error_code &ec)
+  -> methylome_metadata {
   std::ifstream in(json_filename);
   if (!in) {
     ec = std::make_error_code(std::errc(errno));
@@ -78,8 +78,8 @@ make_methylome_metadata_filename(const std::string &dirname,
 
 [[nodiscard]] auto
 methylome_metadata::read(const std::string &dirname,
-                         const std::string &methylome_name,
-                         std::error_code &ec) -> methylome_metadata {
+                         const std::string &methylome_name, std::error_code &ec)
+  -> methylome_metadata {
   return read(make_methylome_metadata_filename(dirname, methylome_name), ec);
 }
 

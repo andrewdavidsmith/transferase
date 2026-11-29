@@ -70,8 +70,9 @@ template <typename T> struct writer_base {
   // clang-format on
 
   [[nodiscard]] auto
-  write_bedlike(const auto &levels, const level_element_mode mode)
-    const noexcept -> std::error_code {
+  write_bedlike(const auto &levels,
+                const level_element_mode mode) const noexcept
+    -> std::error_code {
     return self().write_bedlike_impl(levels, mode);
   }
 

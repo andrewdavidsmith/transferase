@@ -32,8 +32,8 @@
 namespace transferase {
 
 [[nodiscard]] auto
-metadata_is_consistent(const methylome &meth,
-                       const genome_index &index) -> bool {
+metadata_is_consistent(const methylome &meth, const genome_index &index)
+  -> bool {
   const auto versions_match = (index.meta.version == meth.meta.version);
   const auto index_hashes_match =
     (index.meta.index_hash == meth.meta.index_hash);

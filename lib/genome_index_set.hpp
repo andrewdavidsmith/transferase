@@ -55,8 +55,8 @@ struct genome_index_set {
     genome_names{max_live_genome_indexes} {}
 
   [[nodiscard]] auto
-  get_genome_index(const std::string &genome_name,
-                   std::error_code &ec) -> std::shared_ptr<genome_index>;
+  get_genome_index(const std::string &genome_name, std::error_code &ec)
+    -> std::shared_ptr<genome_index>;
 
   [[nodiscard]] auto
   size() const noexcept -> std::size_t {

@@ -34,8 +34,8 @@
 namespace transferase {
 
 [[nodiscard]] static inline auto
-from_chars(const char *first, const char *last,
-           double &value) -> std::from_chars_result {
+from_chars(const char *first, const char *last, double &value)
+  -> std::from_chars_result {
   // ADS: should be same as return std::from_chars(first, last, value);
   char *last_ptr{};
   value = strtod(first, &last_ptr);

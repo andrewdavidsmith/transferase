@@ -84,8 +84,8 @@ struct request {
   }
 
   [[nodiscard]] static auto
-  get_aux_for_windows(const std::uint64_t sz,
-                      const std::uint64_t stp) -> std::uint64_t {
+  get_aux_for_windows(const std::uint64_t sz, const std::uint64_t stp)
+    -> std::uint64_t {
     return sz << 32 | stp;
   };
 

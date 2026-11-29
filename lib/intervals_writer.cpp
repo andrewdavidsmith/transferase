@@ -49,11 +49,13 @@
 namespace transferase {
 
 [[nodiscard]] static inline auto
-write_bedlike_intervals_impl(
-  const std::string &outfile, const genome_index_metadata &meta,
-  const std::vector<genomic_interval> &intervals,
-  const std::vector<std::uint32_t> &n_cpgs, const auto &levels,
-  const level_element_mode mode) noexcept -> std::error_code {
+write_bedlike_intervals_impl(const std::string &outfile,
+                             const genome_index_metadata &meta,
+                             const std::vector<genomic_interval> &intervals,
+                             const std::vector<std::uint32_t> &n_cpgs,
+                             const auto &levels,
+                             const level_element_mode mode) noexcept
+  -> std::error_code {
   const auto lvl_to_string = [mode](const auto &l) {
     return mode == level_element_mode::classic ? l.tostring_classic()
                                                : l.tostring_counts();
@@ -454,8 +456,8 @@ template <>
 [[nodiscard]] auto
 intervals_writer::write_dfscores_impl(
   const std::vector<level_container_flat<level_element_t>> &levels,
-  const char rowname_delim,
-  const bool write_header) const noexcept -> std::error_code {
+  const char rowname_delim, const bool write_header) const noexcept
+  -> std::error_code {
   return write_intervals_dfscores_impl(outfile, names, index.get_metadata(),
                                        intervals, min_reads, n_cpgs, levels,
                                        rowname_delim, write_header);
@@ -465,8 +467,8 @@ template <>
 [[nodiscard]] auto
 intervals_writer::write_dfscores_impl(
   const std::vector<level_container_flat<level_element_covered_t>> &levels,
-  const char rowname_delim,
-  const bool write_header) const noexcept -> std::error_code {
+  const char rowname_delim, const bool write_header) const noexcept
+  -> std::error_code {
   return write_intervals_dfscores_impl(outfile, names, index.get_metadata(),
                                        intervals, min_reads, n_cpgs, levels,
                                        rowname_delim, write_header);
@@ -486,8 +488,8 @@ template <>
 [[nodiscard]] auto
 intervals_writer::write_dfscores_impl(
   const level_container<level_element_covered_t> &levels,
-  const char rowname_delim,
-  const bool write_header) const noexcept -> std::error_code {
+  const char rowname_delim, const bool write_header) const noexcept
+  -> std::error_code {
   return write_intervals_dfscores_impl(outfile, names, index.get_metadata(),
                                        intervals, min_reads, n_cpgs, levels,
                                        rowname_delim, write_header);
@@ -519,8 +521,8 @@ template <>
 [[nodiscard]] auto
 intervals_writer::write_dataframe_impl(
   const level_container<level_element_t> &levels, const level_element_mode mode,
-  const char rowname_delim,
-  const bool write_header) const noexcept -> std::error_code {
+  const char rowname_delim, const bool write_header) const noexcept
+  -> std::error_code {
   return write_intervals_dataframe_impl(outfile, names, index.get_metadata(),
                                         intervals, n_cpgs, levels, mode,
                                         rowname_delim, write_header);

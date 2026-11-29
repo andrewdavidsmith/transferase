@@ -30,8 +30,8 @@
 namespace transferase {
 
 [[nodiscard]] auto
-find_dir(const std::vector<std::string> &paths,
-         const std::string &filename) -> std::string;
+find_dir(const std::vector<std::string> &paths, const std::string &filename)
+  -> std::string;
 
 [[nodiscard]] auto
 get_package_paths() -> std::vector<std::string>;

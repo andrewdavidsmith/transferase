@@ -117,9 +117,10 @@ make_genome_index_metadata_filename(const std::string &dirname,
 }
 
 [[nodiscard]] auto
-genome_index_metadata::read(
-  const std::string &dirname, const std::string &genome_name,
-  std::error_code &ec) noexcept -> genome_index_metadata {
+genome_index_metadata::read(const std::string &dirname,
+                            const std::string &genome_name,
+                            std::error_code &ec) noexcept
+  -> genome_index_metadata {
   return read(make_genome_index_metadata_filename(dirname, genome_name), ec);
 }
 

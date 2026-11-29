@@ -68,8 +68,8 @@ struct methylome_metadata {
   }
 
   [[nodiscard]] static auto
-  read(const std::string &json_filename,
-       std::error_code &ec) -> methylome_metadata;
+  read(const std::string &json_filename, std::error_code &ec)
+    -> methylome_metadata;
 
   [[nodiscard]] static auto
   read(const std::string &dirname, const std::string &methylome_name,

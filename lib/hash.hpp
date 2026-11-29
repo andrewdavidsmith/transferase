@@ -43,8 +43,8 @@ get_adler(const auto &data, const auto data_size) -> std::uint64_t {
 }
 
 [[nodiscard]] inline auto
-update_adler(const auto previous, const auto &data,
-             const auto data_size) -> std::uint64_t {
+update_adler(const auto previous, const auto &data, const auto data_size)
+  -> std::uint64_t {
   // ADS: hopefull this function won't be needed after some refactoring
   const auto adler = get_adler(data, data_size);
   return adler32_combine(previous, adler, data_size);
