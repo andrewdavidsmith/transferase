@@ -1,34 +1,14 @@
-/* MIT License
- *
- * Copyright (c) 2024 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "server.hpp"
 
 #include "connection.hpp"
-#include "logger.hpp"
 #include "server_config.hpp"
+#include "utilities.hpp"
 #include "xfr_signal_set.hpp"
 
 #include <asio.hpp>
+#include <spdlog/spdlog.h>
 
 #include <cassert>
 #include <cerrno>
@@ -82,33 +62,32 @@ get_daemon_stdout_filename(std::error_code &error) -> std::string {
 static auto
 write_pid_to_file(const std::string &pid_filename, std::error_code &ec)
   -> void {
-  auto &lgr = logger::instance();
   const auto pid_file_exists = std::filesystem::exists(pid_filename, ec);
   if (ec) {
-    lgr.error("Error: {}", ec);
+    spdlog::error("Error: {}", ec);
     return;
   }
 
   if (pid_file_exists) {
     ec = std::make_error_code(std::errc::file_exists);
-    lgr.error("Error: pid file {} exists ({})", pid_filename, ec);
+    spdlog::error("Error: pid file {} exists ({})", pid_filename, ec);
     return;
   }
   const auto pid = getpid();
-  lgr.info("transferase daemon pid: {}", pid);
+  spdlog::info("transferase daemon pid: {}", pid);
   std::ofstream out(pid_filename);
   if (!out) {
     ec = std::make_error_code(std::errc{errno});
-    lgr.error("Error writing pid file {}: {}", pid_filename, ec);
+    spdlog::error("Error writing pid file {}: {}", pid_filename, ec);
     return;
   }
-  lgr.info("transferase daemon pid file: {}", pid_filename);
+  spdlog::info("transferase daemon pid file: {}", pid_filename);
   const auto pid_str = std::format("{}", pid);
   out.write(std::data(pid_str),
             static_cast<std::streamsize>(std::size(pid_str)));
   if (!out) {
     ec = std::make_error_code(std::errc{errno});
-    lgr.error("Error writing pid file {}: {}", pid_filename, ec);
+    spdlog::error("Error writing pid file {}: {}", pid_filename, ec);
     return;
   }
 }
@@ -116,11 +95,10 @@ write_pid_to_file(const std::string &pid_filename, std::error_code &ec)
 server::server(const std::string &address, const std::string &port,
                const std::uint32_t n_threads, const std::string &methylome_dir,
                const std::string &genome_index_file_dir,
-               const std::uint32_t max_live_methylomes, logger &lgr,
-               std::error_code &ec) :
+               const std::uint32_t max_live_methylomes, std::error_code &ec) :
   // io_context ios uses default constructor
   n_threads{n_threads}, signals(ioc), acceptor(ioc),
-  handler(methylome_dir, genome_index_file_dir, max_live_methylomes), lgr{lgr} {
+  handler(methylome_dir, genome_index_file_dir, max_live_methylomes) {
   // ADS: add all signals defined in xfr_signal_set.hpp
   add_signal_set(signals);
 
@@ -130,7 +108,7 @@ server::server(const std::string &address, const std::string &port,
   asio::ip::tcp::resolver resolver(ioc);
   const auto resolved = resolver.resolve(address, port, ec);
   if (ec) {
-    lgr.error("{} {}:{}", ec, address, port);
+    spdlog::error("{} {}:{}", ec, address, port);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
@@ -138,12 +116,12 @@ server::server(const std::string &address, const std::string &port,
   assert(!resolved.empty());
   const asio::ip::tcp::endpoint endpoint = *resolved.begin();
   const auto endpoint_str = (std::ostringstream() << endpoint).str();
-  lgr.info("Resolved endpoint {}", endpoint_str);
+  spdlog::info("Resolved endpoint {}", endpoint_str);
 
   // open acceptor...
   (void)acceptor.open(endpoint.protocol(), ec);
   if (ec) {
-    lgr.error("Error opening endpoint {}: {}", endpoint_str, ec);
+    spdlog::error("Error opening endpoint {}: {}", endpoint_str, ec);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
@@ -151,21 +129,21 @@ server::server(const std::string &address, const std::string &port,
   // ...with option to reuse the address (SO_REUSEADDR)
   (void)acceptor.set_option(asio::ip::tcp::acceptor::reuse_address(true), ec);
   if (ec) {
-    lgr.error("Error setting SO_REUSEADDR: {}", ec);
+    spdlog::error("Error setting SO_REUSEADDR: {}", ec);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
 
   (void)acceptor.bind(endpoint, ec);
   if (ec) {
-    lgr.error("Error binding endpoint {}: {}", endpoint_str, ec);
+    spdlog::error("Error binding endpoint {}: {}", endpoint_str, ec);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
 
   (void)acceptor.listen(asio::socket_base::max_listen_connections, ec);
   if (ec) {
-    lgr.error("Error listening  on endpoint {}: {}", endpoint_str, ec);
+    spdlog::error("Error listening  on endpoint {}: {}", endpoint_str, ec);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
@@ -175,14 +153,14 @@ server::server(const std::string &address, const std::string &port,
 server::server(const std::string &address, const std::string &port,
                const std::uint32_t n_threads, const std::string &methylome_dir,
                const std::string &genome_index_file_dir,
-               const std::uint32_t max_live_methylomes, logger &lgr,
-               std::error_code &ec, [[maybe_unused]] const bool daemonize,
+               const std::uint32_t max_live_methylomes, std::error_code &ec,
+               [[maybe_unused]] const bool daemonize,
                const std::string &pid_filename) :
   // io_context ioc uses default constructor
   n_threads{n_threads},
   signals(ioc),  // ADS: (todo) SIGHUP re-read config file?
   acceptor(ioc),
-  handler(methylome_dir, genome_index_file_dir, max_live_methylomes), lgr{lgr},
+  handler(methylome_dir, genome_index_file_dir, max_live_methylomes),
   pid_filename{pid_filename} {
   // ADS: add all signals defined in xfr_signal_set.hpp
   add_signal_set(signals);
@@ -203,7 +181,7 @@ server::server(const std::string &address, const std::string &port,
     }
     else {
       ec = std::make_error_code(std::errc(errno));
-      lgr.error("First fork failed: {}", ec);
+      spdlog::error("First fork failed: {}", ec);
       return;
     }
   }
@@ -219,7 +197,7 @@ server::server(const std::string &address, const std::string &port,
     chdir(std::data(std::filesystem::current_path().root_path().string()));
   if (chdir_ret) {
     ec = std::make_error_code(std::errc(errno));
-    lgr.error("Server failed to change directory: {}", ec);
+    spdlog::error("Server failed to change directory: {}", ec);
     (void)std::raise(SIGTERM);
     return;
   }
@@ -237,7 +215,7 @@ server::server(const std::string &address, const std::string &port,
     }
     else {
       ec = std::make_error_code(std::errc(errno));
-      lgr.error("Second fork failed: {}", ec);
+      spdlog::error("Second fork failed: {}", ec);
       return;
     }
   }
@@ -265,7 +243,7 @@ server::server(const std::string &address, const std::string &port,
   auto open_value = open(dev_null, O_RDONLY);
   if (open_value < 0) {
     ec = std::make_error_code(std::errc(errno));
-    lgr.error("Unable to open {}: {}", dev_null, ec);
+    spdlog::error("Unable to open {}: {}", dev_null, ec);
     return;
   }
 
@@ -273,7 +251,7 @@ server::server(const std::string &address, const std::string &port,
   // written there.
   const auto output = get_daemon_stdout_filename(ec);
   if (ec) {
-    lgr.error("Failed to set stdout for daemon {}: {}", output, ec);
+    spdlog::error("Failed to set stdout for daemon {}: {}", output, ec);
     return;
   }
   const int flags = O_WRONLY | O_CREAT | O_APPEND;
@@ -281,14 +259,14 @@ server::server(const std::string &address, const std::string &port,
   open_value = open(std::data(output), flags, mode);
   if (open_value < 0) {
     ec = std::make_error_code(std::errc(errno));
-    lgr.error("Unable to open output file {}: {}", output, ec);
+    spdlog::error("Unable to open output file {}: {}", output, ec);
     return;
   }
 
   // Also send standard error to the same log file.
   if (dup(1) < 0) {
     ec = std::make_error_code(std::errc(errno));
-    lgr.error("Unable to dup output descriptor: {}", ec);
+    spdlog::error("Unable to dup output descriptor: {}", ec);
     return;
   }
 
@@ -296,14 +274,14 @@ server::server(const std::string &address, const std::string &port,
 
   // io_context 'ioc' can now be used normally
   syslog(LOG_INFO | LOG_USER, "Daemon started.");
-  lgr.info("Daemon started (pid: {})", getpid());
+  spdlog::info("Daemon started (pid: {})", getpid());
 
   // NOLINTEND(cppcoreguidelines-pro-type-vararg)
 
   asio::ip::tcp::resolver resolver(ioc);
   const auto resolved = resolver.resolve(address, port, ec);
   if (ec) {
-    lgr.error("{} {}:{}", ec, address, port);
+    spdlog::error("{} {}:{}", ec, address, port);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
@@ -311,12 +289,12 @@ server::server(const std::string &address, const std::string &port,
   assert(!resolved.empty());
   const asio::ip::tcp::endpoint endpoint = *resolved.begin();
   const auto endpoint_str = (std::ostringstream() << endpoint).str();
-  lgr.info("Resolved endpoint {}", endpoint_str);
+  spdlog::info("Resolved endpoint {}", endpoint_str);
 
   // open acceptor...
   (void)acceptor.open(endpoint.protocol(), ec);
   if (ec) {
-    lgr.error("Error opening endpoint {}: {}", endpoint_str, ec);
+    spdlog::error("Error opening endpoint {}: {}", endpoint_str, ec);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
@@ -324,21 +302,21 @@ server::server(const std::string &address, const std::string &port,
   // ...with option to reuse the address (SO_REUSEADDR)
   (void)acceptor.set_option(asio::ip::tcp::acceptor::reuse_address(true), ec);
   if (ec) {
-    lgr.error("Error setting SO_REUSEADDR: {}", ec);
+    spdlog::error("Error setting SO_REUSEADDR: {}", ec);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
 
   (void)acceptor.bind(endpoint, ec);
   if (ec) {
-    lgr.error("Error binding endpoint {}: {}", endpoint_str, ec);
+    spdlog::error("Error binding endpoint {}: {}", endpoint_str, ec);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
 
   (void)acceptor.listen(asio::socket_base::max_listen_connections, ec);
   if (ec) {
-    lgr.error("Error listening  on endpoint {}: {}", endpoint_str, ec);
+    spdlog::error("Error listening  on endpoint {}: {}", endpoint_str, ec);
     (void)std::raise(SIGTERM);
     return;  // don't wait for signal handler
   }
@@ -377,7 +355,7 @@ server::do_accept() -> void {
         return;
       if (!ec) {
         // ADS: accepted socket moved into connection which is started
-        std::make_shared<connection>(std::move(socket), handler, lgr,
+        std::make_shared<connection>(std::move(socket), handler,
                                      connection_id++)
           ->start();
       }
@@ -389,7 +367,7 @@ auto
 server::do_await_stop() -> void {
   // capture brings 'this' into search for names
   signals.async_wait([this](const std::error_code ec, const int signo) {
-    lgr.warning("Received signal {} ({})", strsignal(signo), ec);
+    spdlog::warn("Received signal {} ({})", strsignal(signo), ec);
     // stop server by cancelling all outstanding async ops; when all
     // have finished, the call to io_context::run() will finish
     ioc.stop();
@@ -400,19 +378,19 @@ auto
 server::do_daemon_await_stop() -> void {
   // capture brings 'this' into search for names
   signals.async_wait([this](std::error_code ec, const int signo) {
-    lgr.warning("Received signal {} ({})", strsignal(signo), ec);
+    spdlog::warn("Received signal {} ({})", strsignal(signo), ec);
     const auto message = std::format("Daemon stopped (pid: {})", getpid());
     // NOLINTBEGIN(cppcoreguidelines-pro-type-vararg)
     syslog(LOG_INFO | LOG_USER, "%s", std::data(message));
     // NOLINTEND(cppcoreguidelines-pro-type-vararg)
-    lgr.info(message);
+    spdlog::info(message);
     const auto pid_file_exists = std::filesystem::exists(pid_filename, ec);
     if (ec)
-      lgr.info("Error identifying PID file {}: {}", pid_filename, ec);
+      spdlog::info("Error identifying PID file {}: {}", pid_filename, ec);
     if (pid_file_exists) {
       const bool remove_ok = std::filesystem::remove(pid_filename, ec);
       if (remove_ok)
-        lgr.info("Removed pid file: {}", pid_filename);
+        spdlog::info("Removed pid file: {}", pid_filename);
     }
     // stop server by cancelling all outstanding async ops; when all
     // have finished, the call to io_context::run() will finish
