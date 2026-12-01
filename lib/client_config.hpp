@@ -4,6 +4,7 @@
 #define LIB_CLIENT_CONFIG_HPP_
 
 #include "download_policy.hpp"  // IWYU pragma: keep
+#include "logger.hpp"           // IWYU pragma: keep
 
 #include "nlohmann/json.hpp"  // IWYU pragma: keep
 
