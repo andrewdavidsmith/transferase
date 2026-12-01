@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2025 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "client_config.hpp"
 #include "download.hpp"
@@ -29,6 +8,7 @@
 #include "system_config.hpp"
 
 #include "nlohmann/json.hpp"
+#include <spdlog/spdlog.h>
 
 #include <config.h>
 
@@ -432,13 +412,12 @@ client_config::tostring() const -> std::string {
 
 [[nodiscard]] static auto
 dl_err(const auto &hdr, const auto &ec, const auto &url) -> std::error_code {
-  auto &lgr = transferase::logger::instance();
-  lgr.debug("Error downloading {}: ", url);
+  spdlog::debug("Error downloading {}: ", url);
   if (ec)
-    lgr.debug("Error code: {}", ec.message());
+    spdlog::debug("Error code: {}", ec.message());
   const auto status_itr = hdr.find("status");
   if (status_itr != std::cend(hdr))
-    lgr.debug("HTTP status: {}", status_itr->second);
+    spdlog::debug("HTTP status: {}", status_itr->second);
   return ec;
 }
 
@@ -467,7 +446,6 @@ download_index_files(const remote_data_resource &remote,
                      const std::string &dirname,
                      const download_policy_t download_policy,
                      const bool show_progress) -> std::error_code {
-  auto &lgr = transferase::logger::instance();
   for (const auto &genome : genomes) {
     const auto stem = remote.form_index_target_stem(genome);
     const auto data_file =
@@ -498,9 +476,10 @@ download_index_files(const remote_data_resource &remote,
           download_policy == download_policy_t::update) &&
          !index_file_exists) ||
         (download_policy == download_policy_t::update && is_outdated)) {
-      lgr.debug(R"(Download: {} to "{}")", remote.form_url(data_file), dirname);
-      lgr.debug("Reason: policy={}, file_exists={}, is_outdated={}",
-                to_string(download_policy), index_file_exists, is_outdated);
+      spdlog::debug(R"(Download: {} to "{}")", remote.form_url(data_file),
+                    dirname);
+      spdlog::debug("Reason: policy={}, file_exists={}, is_outdated={}",
+                    to_string(download_policy), index_file_exists, is_outdated);
 
       const auto [data_hdr, data_err] = download(dr);
       if (data_err)
@@ -508,7 +487,8 @@ download_index_files(const remote_data_resource &remote,
 
       const auto meta_file =
         std::format("{}{}", stem, genome_index_metadata::filename_extension);
-      lgr.debug(R"(Download: {} to "{}")", remote.form_url(meta_file), dirname);
+      spdlog::debug(R"(Download: {} to "{}")", remote.form_url(meta_file),
+                    dirname);
       const auto [meta_hdr, meta_err] =
         download({remote.hostname, remote.port, meta_file, dirname});
       if (meta_err)
@@ -527,9 +507,8 @@ download_methbase_metadata_dataframe_file(
   const auto local_methbase_metadata_dataframe =
     std::filesystem::path{dirname} /
     std::format(client_config::methbase_metadata_dataframe_default, VERSION);
-  auto &lgr = transferase::logger::instance();
 
-  lgr.debug("Methbase metadata: {}", methbase_metadata_dataframe);
+  spdlog::debug("Methbase metadata: {}", methbase_metadata_dataframe);
 
   std::error_code error;
   const bool methbase_metadata_dataframe_exists =
@@ -559,11 +538,11 @@ download_methbase_metadata_dataframe_file(
         download_policy == download_policy_t::missing) &&
        !methbase_metadata_dataframe_exists) ||
       (download_policy == download_policy_t::update && is_outdated)) {
-    lgr.debug("Download: {} to {}",
-              remote.form_url(methbase_metadata_dataframe), dirname);
-    lgr.debug("Reason: policy={}, file_exists={}, is_outdated={}",
-              to_string(download_policy), methbase_metadata_dataframe_exists,
-              is_outdated);
+    spdlog::debug("Download: {} to {}",
+                  remote.form_url(methbase_metadata_dataframe), dirname);
+    spdlog::debug("Reason: policy={}, file_exists={}, is_outdated={}",
+                  to_string(download_policy),
+                  methbase_metadata_dataframe_exists, is_outdated);
 
     const auto [data_hdr, data_err] = download(dr);
     if (data_err)
@@ -582,9 +561,8 @@ download_select_metadata_file(const remote_data_resource &remote,
   const auto local_select_metadata_file =
     std::filesystem::path{dirname} /
     std::format(client_config::select_metadata_default, VERSION);
-  auto &lgr = transferase::logger::instance();
 
-  lgr.debug("Select: {}", select_metadata_file);
+  spdlog::debug("Select: {}", select_metadata_file);
 
   std::error_code error;
   const bool select_metadata_file_exists =
@@ -614,11 +592,11 @@ download_select_metadata_file(const remote_data_resource &remote,
         download_policy == download_policy_t::missing) &&
        !select_metadata_file_exists) ||
       (download_policy == download_policy_t::update && is_outdated)) {
-    lgr.debug("Download: {} to {}", remote.form_url(select_metadata_file),
-              dirname);
-    lgr.debug("Reason: policy={}, file_exists={}, is_outdated={}",
-              to_string(download_policy), select_metadata_file_exists,
-              is_outdated);
+    spdlog::debug("Download: {} to {}", remote.form_url(select_metadata_file),
+                  dirname);
+    spdlog::debug("Reason: policy={}, file_exists={}, is_outdated={}",
+                  to_string(download_policy), select_metadata_file_exists,
+                  is_outdated);
 
     const auto [data_hdr, data_err] = download(dr);
     if (data_err)
@@ -633,7 +611,6 @@ client_config::install(const std::vector<std::string> &genomes,
                        std::string sys_config_dir,
                        const bool show_progress) const -> void {
   namespace fs = std::filesystem;
-  auto &lgr = transferase::logger::instance();
   assert(!config_dir.empty());
   if (sys_config_dir.empty())
     sys_config_dir = get_default_system_config_dirname();
@@ -643,17 +620,17 @@ client_config::install(const std::vector<std::string> &genomes,
   if (!valid || error)
     throw std::runtime_error("Configuration is empty");
 
-  lgr.debug("Making configuration directories");
-  lgr.debug("progress {}", show_progress);
+  spdlog::debug("Making configuration directories");
+  spdlog::debug("progress {}", show_progress);
   make_directories(error);
   if (error)
     throw std::system_error(
       client_config_error_code::error_creating_directories, config_dir);
 
-  lgr.debug("Writing configuration file");
+  spdlog::debug("Writing configuration file");
   save(error);
   if (error) {
-    lgr.debug("Error writing config file: {}", error.message());
+    spdlog::debug("Error writing config file: {}", error.message());
     return;
   }
 
@@ -670,15 +647,15 @@ client_config::install(const std::vector<std::string> &genomes,
       download_methbase_metadata_dataframe_file(remote, metadata_dir,
                                                 download_policy);
     if (methbase_metadata_dataframe_err)
-      lgr.debug("Error obtaining metadata dataframe file: {}",
-                methbase_metadata_dataframe_err.message());
+      spdlog::debug("Error obtaining metadata dataframe file: {}",
+                    methbase_metadata_dataframe_err.message());
 
     // select metadata
     const auto select_metadata_err =
       download_select_metadata_file(remote, metadata_dir, download_policy);
     if (select_metadata_err)
-      lgr.debug("Error obtaining 'select' metadata file: {}",
-                select_metadata_err.message());
+      spdlog::debug("Error obtaining 'select' metadata file: {}",
+                    select_metadata_err.message());
 
     // check that it all worked
     if (!methbase_metadata_dataframe_err && !select_metadata_err) {
@@ -699,7 +676,7 @@ client_config::install(const std::vector<std::string> &genomes,
     const auto index_err = download_index_files(
       remote, genomes, index_full_path, download_policy, show_progress);
     if (index_err)
-      lgr.debug("Error obtaining index files: {}", index_err.message());
+      spdlog::debug("Error obtaining index files: {}", index_err.message());
     if (!index_err) {
       genome_downloads_ok = true;
       break;
