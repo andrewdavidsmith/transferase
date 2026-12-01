@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2026 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "command_index.hpp"
 
@@ -45,7 +24,7 @@ xfr index -v debug -x /path/to/index_directory -g hg38.fa
 )";
 
 #include "cli_common.hpp"
-#include "format_error_code.hpp"  // IWYU pragma: keep
+
 #include "genome_index.hpp"
 #include "logger.hpp"
 #include "utilities.hpp"
@@ -67,7 +46,7 @@ xfr index -v debug -x /path/to/index_directory -g hg38.fa
 
 auto
 command_index_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
-  static constexpr auto log_level_default = transferase::log_level_t::info;
+  static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "index";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -81,7 +60,7 @@ command_index_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   std::string genome_filename{};
   std::string index_file{};
   std::string index_directory{};
-  xfr::log_level_t log_level{log_level_default};
+  spdlog::level::level_enum log_level{log_level_default};
 
   CLI::App app{about_msg};
   argv = app.ensure_utf8(argv);
@@ -109,12 +88,8 @@ command_index_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   }
   CLI11_PARSE(app, argc, argv);
 
-  auto &lgr =
-    xfr::logger::instance(xfr::shared_from_cout(), command, log_level);
-  if (!lgr) {
-    lgr.error("Failure initializing logging: {}.", lgr.get_status());
-    return EXIT_FAILURE;
-  }
+  xfr::logger::instance(log_level, command);
+
   xfr::log_args(std::vector{
     std::tuple{"Genome", genome_filename},
     {"Index directory", index_directory},
@@ -124,10 +99,10 @@ command_index_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   const auto genome_name =
     xfr::genome_index::parse_genome_name(genome_filename, error);
   if (error) {
-    lgr.error("Failed to parse genome name from: {}", genome_filename);
+    spdlog::error("Failed to parse genome name from: {}", genome_filename);
     return EXIT_FAILURE;
   }
-  lgr.info("Identified genome name: {}", genome_name);
+  spdlog::info("Identified genome name: {}", genome_name);
 
   const auto constr_start = std::chrono::high_resolution_clock::now();
   const auto index =
@@ -135,28 +110,28 @@ command_index_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   const auto constr_stop = std::chrono::high_resolution_clock::now();
   if (error) {
     if (error == std::errc::no_such_file_or_directory)
-      lgr.error("Genome file not found: {}", genome_filename);
+      spdlog::error("Genome file not found: {}", genome_filename);
     else
-      lgr.error("Error constructing index: {}", error);
+      spdlog::error("Error constructing index: {}", error);
     return EXIT_FAILURE;
   }
-  lgr.debug("Index construction time: {:.3}s",
-            duration(constr_start, constr_stop));
+  spdlog::debug("Index construction time: {:.3}s",
+                duration(constr_start, constr_stop));
 
   // Check on the output directory; if it doesn't exist, make it
   validate_output_directory(index_directory, error);
   if (error) {
-    lgr.error("Terminating due to error");
+    spdlog::error("Terminating due to error");
     return EXIT_FAILURE;
   }
 
   index.write(index_directory, genome_name, error);
   if (error) {
-    lgr.error("Error writing cpg index {} {}: {}", index_directory, genome_name,
-              error);
+    spdlog::error("Error writing cpg index {} {}: {}", index_directory,
+                  genome_name, error);
     return EXIT_FAILURE;
   }
-  lgr.info("Completed index construction");
+  spdlog::info("Completed index construction");
 
   return EXIT_SUCCESS;
 }

@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2026 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "command_server.hpp"
 
@@ -48,7 +27,7 @@ xfr server -s localhost -d methylomes -x indexes
 )";
 
 #include "cli_common.hpp"
-#include "format_error_code.hpp"  // IWYU pragma: keep
+
 #include "logger.hpp"
 #include "request.hpp"
 #include "server.hpp"
@@ -76,21 +55,20 @@ xfr server -s localhost -d methylomes -x indexes
 
 [[nodiscard]] static auto
 check_directory(const auto &dirname, std::error_code &ec) -> std::string {
-  auto &lgr = transferase::logger::instance();
   const auto canonical_dir = std::filesystem::canonical(dirname, ec);
   if (ec || canonical_dir.empty()) {
-    lgr.error("Failed to get canonical directory for {}: {}", dirname, ec);
+    spdlog::error("Failed to get canonical directory for {}: {}", dirname, ec);
     return {};
   }
   const auto is_dir = std::filesystem::is_directory(canonical_dir, ec);
   if (ec) {
-    lgr.error("Failed to identify directory {}: {}", canonical_dir.string(),
-              ec);
+    spdlog::error("Failed to identify directory {}: {}", canonical_dir.string(),
+                  ec);
     return {};
   }
   if (!is_dir) {
     ec = std::make_error_code(std::errc::not_a_directory);
-    lgr.error("{}: {}", canonical_dir.string(), ec);
+    spdlog::error("{}: {}", canonical_dir.string(), ec);
     return {};
   }
   return canonical_dir;
@@ -98,7 +76,7 @@ check_directory(const auto &dirname, std::error_code &ec) -> std::string {
 
 auto
 command_server_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
-  static constexpr auto log_level_default = transferase::log_level_t::debug;
+  static constexpr auto log_level_default = spdlog::level::level_enum::debug;
   static constexpr auto command = "server";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -186,15 +164,9 @@ command_server_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
       ? std::make_shared<std::ostream>(std::cout.rdbuf())
       : std::make_shared<std::ofstream>(cfg.log_file, std::ios::app);
 
-  auto &lgr = xfr::logger::instance(log_file, command, cfg.log_level);
-  if (!lgr) {
-    std::println("Failure initializing logging: {}.", lgr.get_status());
-    return EXIT_FAILURE;
-  }
-
   const bool cfg_is_valid = cfg.validate(error);
   if (!cfg_is_valid || error) {
-    lgr.error("Invalid server configuration: {}", error);
+    spdlog::error("Invalid server configuration: {}", error);
     return EXIT_FAILURE;
   }
 
@@ -207,8 +179,8 @@ command_server_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     return EXIT_FAILURE;
 
   if (cfg.version != VERSION)
-    lgr.warning("Version ({}) not the same as found in config file ({})",
-                VERSION, cfg.version);
+    spdlog::warn("Version ({}) not the same as found in config file ({})",
+                 VERSION, cfg.version);
 
   xfr::log_args(std::vector{
     std::tuple{"Config file", config_file},
@@ -227,20 +199,20 @@ command_server_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   });
 
   if (daemonize) {
-    auto s = xfr::server(cfg.hostname, cfg.port, cfg.n_threads, methylome_dir,
-                         index_dir, cfg.max_resident, lgr, error, daemonize,
-                         cfg.pid_file);
+    auto s =
+      xfr::server(cfg.hostname, cfg.port, cfg.n_threads, methylome_dir,
+                  index_dir, cfg.max_resident, error, daemonize, cfg.pid_file);
     if (error) {
-      lgr.error("Failure daemonizing server: {}", error);
+      spdlog::error("Failure daemonizing server: {}", error);
       return EXIT_FAILURE;
     }
     s.run();
   }
   else {
     auto s = xfr::server(cfg.hostname, cfg.port, cfg.n_threads, methylome_dir,
-                         index_dir, cfg.max_resident, lgr, error);
+                         index_dir, cfg.max_resident, error);
     if (error) {
-      lgr.error("Failure initializing server: {}", error);
+      spdlog::error("Failure initializing server: {}", error);
       return EXIT_FAILURE;
     }
     s.run();

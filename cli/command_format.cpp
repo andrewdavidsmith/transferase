@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2026 Andrew D Smith
- *
- * n is hereby granted, free of charge, to any person obtaining a copy of this
- * software and associated documentation files (the "Software"), to deal in
- * the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "command_format.hpp"
 
@@ -28,17 +7,15 @@ convert single-CpG methylation levels into methylome format
 )";
 
 static constexpr auto description = R"(
-The methylome format is a small representation of single-CpG
-methylation levels that allows for summary statistics to be quickly
-computed for genomic intervals. The methylome format involves two
-files.  The methylome data is a binary file with size just over 100MB
-for the human genome and it should have the extension '.m16'. The
-methylome metadata is a small JSON format file (on a single line) that
-can easily be examined with any JSON formatter (e.g., jq or
-json_pp). These two files reside in the same directory. If xfr is
-used remotely, the methylome will reside on the server. If you are
-analyzing your own DNA methylation data, you will need to format your
-methylomes with this command.
+The methylome format is a small representation of single-CpG methylation levels
+that allows for summary statistics to be quickly computed for genomic
+intervals. The methylome format involves two files.  The methylome data is a
+binary file with size just over 100MB for the human genome and it should have
+the extension '.m16'. The methylome metadata is a small JSON format file (on a
+single line) that can easily be examined with any JSON formatter (e.g., jq or
+json_pp). These two files reside in the same directory. If xfr is used remotely,
+the methylome will reside on the server. If you are analyzing your own DNA
+methylation data, you will need to format your methylomes with this command.
 )";
 
 static constexpr auto examples = R"(
@@ -50,7 +27,7 @@ xfr format -g hg38 -d output_dir -m SRX012345.xsym.gz
 #include "cli_common.hpp"
 #include "client_config.hpp"
 #include "counts_file_format.hpp"
-#include "format_error_code.hpp"  // IWYU pragma: keep
+
 #include "genome_index.hpp"
 #include "genome_index_data.hpp"
 #include "genome_index_metadata.hpp"
@@ -63,13 +40,13 @@ xfr format -g hg38 -d output_dir -m SRX012345.xsym.gz
 
 #include "CLI11/CLI11.hpp"
 
-#include <cctype>  // for std::isdigit
+#include <cctype>
 #include <charconv>
 #include <chrono>
-#include <cstdint>  // for std::uint32_t, std::uint64_t, std::int32_t
-#include <cstdlib>  // for EXIT_FAILURE, abort, EXIT_SUCCESS
+#include <cstdint>
+#include <cstdlib>
 #include <format>
-#include <iterator>  // for std::cbegin, std::size
+#include <iterator>
 #include <limits>
 #include <map>
 #include <memory>
@@ -87,11 +64,11 @@ xfr format -g hg38 -d output_dir -m SRX012345.xsym.gz
 
 enum class counts_file_format_error_code : std::uint8_t {
   // clang-format off
-  ok                                         = 0,
-  xcounts_file_open_failure                  = 1,
-  xcounts_file_header_failure                = 2,
-  xcounts_file_chromosome_not_found          = 3,
-  xcounts_file_incorrect_chromosome_size     = 4,
+  ok                                     = 0,
+  xcounts_file_open_failure              = 1,
+  xcounts_file_header_failure            = 2,
+  xcounts_file_chromosome_not_found      = 3,
+  xcounts_file_incorrect_chromosome_size = 4,
   // clang-format on
 };
 
@@ -101,7 +78,10 @@ struct std::is_error_code_enum<counts_file_format_error_code>
 
 struct counts_file_format_error_code_category : std::error_category {
   // clang-format off
-  auto name() const noexcept -> const char * override { return "counts_file_format_error_code"; }
+  auto name() const noexcept -> const char * override {
+    return "counts_file_format_error_code";
+  }
+
   auto message(const int condition) const -> std::string override {
     using std::string_literals::operator""s;
     switch (condition) {
@@ -152,7 +132,6 @@ verify_header_line(const genome_index_metadata &meta, const std::string &line)
   // ignore the version line and the header end line
   if (line.starts_with(DNMTOOLS_IDENTIFIER) || std::size(line) == 1)
     return counts_file_format_error_code::ok;
-
   // parse the chrom and its size
   std::string chrom;
   std::uint64_t chrom_size{};
@@ -181,15 +160,13 @@ verify_header_line(const genome_index_metadata &meta, const std::string &line)
 static auto
 process_cpg_sites_xcounts(const std::string &infile, const genome_index &index)
   -> std::tuple<methylome_data, std::error_code> {
-  auto &lgr = transferase::logger::instance();
-
   const genome_index_metadata &index_meta = index.meta;
   const auto begin_positions = std::cbegin(index.data.positions);
 
   std::error_code err;
   gzinfile mf(infile, err);
   if (err != zlib_adapter_error_code::ok) {
-    lgr.error("Error reading xcounts file: {}", infile);
+    spdlog::error("Error reading xcounts file: {}", infile);
     return {methylome_data{}, err};
   }
 
@@ -215,7 +192,7 @@ process_cpg_sites_xcounts(const std::string &infile, const genome_index &index)
       // consistency check between reference used for the index and
       // reference used for the methylome
       if (err = verify_header_line(index_meta, line); err) {
-        lgr.error("Error parsing xcounts header line: {} ({})", line, err);
+        spdlog::error("Error parsing xcounts header line: {} ({})", line, err);
         return {methylome_data{}, err};
       }
       continue;  // ADS: early loop exit
@@ -223,7 +200,7 @@ process_cpg_sites_xcounts(const std::string &infile, const genome_index &index)
     if (!std::isdigit(line[0])) {  // check for new chromosome
       const std::int32_t ch_id = get_ch_id(index_meta, line);
       if (ch_id < 0) {
-        lgr.error("Failed to find chromosome in index: {}", line);
+        spdlog::error("Failed to find chromosome in index: {}", line);
         return {
           methylome_data{},
           counts_file_format_error_code::xcounts_file_chromosome_not_found};
@@ -275,15 +252,13 @@ process_cpg_sites_xcounts(const std::string &infile, const genome_index &index)
 static auto
 process_cpg_sites_counts(const std::string &infile, const genome_index &index)
   -> std::tuple<methylome_data, std::error_code> {
-  auto &lgr = transferase::logger::instance();
-
   const genome_index_metadata &index_meta = index.meta;
   const auto begin_positions = std::cbegin(index.data.positions);
 
   std::error_code err;
   gzinfile mf(infile, err);
   if (err != zlib_adapter_error_code::ok) {
-    lgr.error("Error reading counts file: {}", infile);
+    spdlog::error("Error reading counts file: {}", infile);
     return {methylome_data{}, err};
   }
 
@@ -314,7 +289,7 @@ process_cpg_sites_counts(const std::string &infile, const genome_index &index)
     if (chrom != prev_chrom) {  // check for new chromosome
       const std::int32_t ch_id = get_ch_id(index_meta, chrom);
       if (ch_id < 0) {
-        lgr.error("Failed to find chromosome in index: {}", line);
+        spdlog::error("Failed to find chromosome in index: {}", line);
         return {
           methylome_data{}, /* ADS: fix this */
           counts_file_format_error_code::xcounts_file_chromosome_not_found};
@@ -360,7 +335,7 @@ process_cpg_sites_counts(const std::string &infile, const genome_index &index)
 auto
 command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   const auto command_start = std::chrono::high_resolution_clock::now();
-  static constexpr auto log_level_default = transferase::log_level_t::info;
+  static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "format";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -377,7 +352,7 @@ command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   std::string methylation_input{};
   std::string methylome_name{};
   std::string methylome_dir{};
-  xfr::log_level_t log_level{log_level_default};
+  spdlog::level::level_enum log_level{log_level_default};
   bool zip{false};
 
   std::error_code error;
@@ -428,12 +403,7 @@ command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   }
   CLI11_PARSE(app, argc, argv);
 
-  auto &lgr =
-    xfr::logger::instance(xfr::shared_from_cout(), command, log_level);
-  if (!lgr) {
-    std::println("Failure initializing logging: {}.", lgr.get_status());
-    return EXIT_FAILURE;
-  }
+  xfr::logger::instance(log_level, command);
 
   xfr::log_args(std::vector{
     std::tuple{"Config dir", config_dir},
@@ -448,34 +418,34 @@ command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   methylome_name = xfr::methylome::parse_methylome_name(methylation_input);
 
   if (index_dir.empty()) {
-    lgr.debug("Index dir not specified. Looking for value in config");
+    spdlog::debug("Index dir not specified. Looking for value in config");
     if (config_dir.empty()) {
       config_dir = default_config_dir;
-      lgr.debug("Config dir not specified. Using default: {}", config_dir);
+      spdlog::debug("Config dir not specified. Using default: {}", config_dir);
     }
     const xfr::client_config config(config_dir, error);
     if (error) {
-      lgr.error("Error reading config dir: {}", error);
+      spdlog::error("Error reading config dir: {}", error);
       return EXIT_FAILURE;
     }
     index_dir = config.get_index_dir();
-    lgr.debug("Using index dir: {}", index_dir);
+    spdlog::debug("Using index dir: {}", index_dir);
   }
 
   const auto index = xfr::genome_index::read(index_dir, genome_name, error);
   if (error) {
-    lgr.error("Failed to read genome index {} {}: {}", index_dir, genome_name,
-              error);
+    spdlog::error("Failed to read genome index {} {}: {}", index_dir,
+                  genome_name, error);
     return EXIT_FAILURE;
   }
 
   const auto [format_id, format_err] =
     xfr::get_meth_file_format(methylation_input);
   if (format_err || format_id == xfr::counts_file_format::unknown) {
-    lgr.error("Failed to identify file type for: {}", methylation_input);
+    spdlog::error("Failed to identify file type for: {}", methylation_input);
     return EXIT_FAILURE;
   }
-  lgr.info("Input file format: {}", format_id);
+  spdlog::info("Input file format: {}", format_id);
 
   auto [meth_data, meth_data_err] =
     (format_id == xfr::counts_file_format::xcounts)
@@ -483,7 +453,7 @@ command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
       : process_cpg_sites_counts(methylation_input, index);
 
   if (meth_data_err) {
-    lgr.error("Error generating methylome: {}", meth_data_err);
+    spdlog::error("Error generating methylome: {}", meth_data_err);
     return EXIT_FAILURE;
   }
 
@@ -491,7 +461,7 @@ command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
 
   error = meth.init_metadata(index);
   if (error) {
-    lgr.error("Error initializing methylome metadata: {}", error);
+    spdlog::error("Error initializing methylome metadata: {}", error);
     return EXIT_FAILURE;
   }
 
@@ -502,20 +472,20 @@ command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   // Check on the output directory; if it doesn't exist, make it
   validate_output_directory(methylome_dir, error);
   if (error) {
-    lgr.error("Terminating due to error");
+    spdlog::error("Terminating due to error");
     return EXIT_FAILURE;
   }
 
   meth.write(methylome_dir, methylome_name, error);
   if (error) {
-    lgr.error("Error writing methylome {} {}: {}", methylome_dir,
-              methylome_name, error);
+    spdlog::error("Error writing methylome {} {}: {}", methylome_dir,
+                  methylome_name, error);
     return EXIT_FAILURE;
   }
 
   const auto command_stop = std::chrono::high_resolution_clock::now();
-  lgr.debug("Total methylome format time: {:.3}s",
-            duration(command_start, command_stop));
+  spdlog::debug("Total methylome format time: {:.3}s",
+                duration(command_start, command_stop));
 
   return EXIT_SUCCESS;
 }

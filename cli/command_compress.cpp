@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2026 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "command_compress.hpp"
 
@@ -46,13 +25,15 @@ xfr compress -u -d methylome_dir -m methylome_name -o output_dir
 )";
 
 #include "cli_common.hpp"
-#include "format_error_code.hpp"  // IWYU pragma: keep
+
 #include "logger.hpp"
 #include "methylome.hpp"
 #include "methylome_metadata.hpp"
 #include "utilities.hpp"  // duration()
 
 #include "CLI11/CLI11.hpp"
+
+#include <spdlog/spdlog.h>
 
 #include <chrono>
 #include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
@@ -69,7 +50,7 @@ xfr compress -u -d methylome_dir -m methylome_name -o output_dir
 
 auto
 command_compress_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
-  static constexpr auto log_level_default = transferase::log_level_t::info;
+  static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "compress";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -81,7 +62,7 @@ command_compress_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   std::string methylome_dir{};
   std::string methylome_name{};
   std::string methylome_outdir{};
-  transferase::log_level_t log_level{log_level_default};
+  spdlog::level::level_enum log_level{log_level_default};
   bool uncompress{false};
 
   namespace xfr = transferase;
@@ -114,15 +95,9 @@ command_compress_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-
   CLI11_PARSE(app, argc, argv);
 
-  auto &lgr =
-    xfr::logger::instance(xfr::shared_from_cout(), command, log_level);
-  if (!lgr) {
-    std::println("Failure initializing logging: {}.", lgr.get_status());
-    return EXIT_FAILURE;
-  }
+  xfr::logger::instance(log_level_default, command);
 
   xfr::log_args(std::vector{
     std::tuple{"Methylome input directory", methylome_dir},
@@ -136,19 +111,19 @@ command_compress_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   auto meth = xfr::methylome::read(methylome_dir, methylome_name, ec);
   const auto read_stop = std::chrono::high_resolution_clock::now();
   if (ec) {
-    lgr.error("Error reading methylome {} {}: {}", methylome_dir,
-              methylome_name, ec);
+    spdlog::error("Error reading methylome {} {}: {}", methylome_dir,
+                  methylome_name, ec);
     return EXIT_FAILURE;
   }
-  lgr.debug("Methylome read time: {}s", duration(read_start, read_stop));
+  spdlog::debug("Methylome read time: {}s", duration(read_start, read_stop));
 
   if (uncompress && !meth.meta.is_compressed) {
-    lgr.warning("Attempting to uncompress but methylome is not compressed");
+    spdlog::warn("Attempting to uncompress but methylome is not compressed");
     return EXIT_FAILURE;
   }
 
   if (!uncompress && meth.meta.is_compressed) {
-    lgr.warning("Attempting to compress but methylome is compressed");
+    spdlog::warn("Attempting to compress but methylome is compressed");
     return EXIT_FAILURE;
   }
 
@@ -159,11 +134,11 @@ command_compress_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   meth.write(methylome_outdir, methylome_name, write_err);
   const auto write_stop = std::chrono::high_resolution_clock::now();
   if (write_err) {
-    lgr.error("Error writing output {} {}: {}", methylome_outdir,
-              methylome_name, write_err);
+    spdlog::error("Error writing output {} {}: {}", methylome_outdir,
+                  methylome_name, write_err);
     return EXIT_FAILURE;
   }
-  lgr.debug("Methylome write time: {}s", duration(write_start, write_stop));
+  spdlog::debug("Methylome write time: {}s", duration(write_start, write_stop));
 
   return EXIT_SUCCESS;
 }
