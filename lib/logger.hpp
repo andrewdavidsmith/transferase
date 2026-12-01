@@ -22,6 +22,22 @@
 #include <tuple>  // IWYU pragma: keep
 #include <utility>
 
+namespace spdlog {
+namespace level {
+// clang-format off
+  NLOHMANN_JSON_SERIALIZE_ENUM(level::level_enum, {
+    {level::level_enum::trace, "trace"},
+    {level::level_enum::debug, "debug"},
+    {level::level_enum::info, "info"},
+    {level::level_enum::warn, "warning"},
+    {level::level_enum::err, "error"},
+    {level::level_enum::critical, "critical"},
+    {level::level_enum::off, "off"},
+  })
+// clang-format on
+}  // namespace level
+}  // namespace spdlog
+
 using log_level_t = spdlog::level::level_enum;
 
 namespace transferase {
@@ -54,18 +70,6 @@ static const std::map<std::string, log_level_t> str_to_level{
   {"off", log_level_t::off},
   // clang-format on
 };
-
-// clang-format off
-NLOHMANN_JSON_SERIALIZE_ENUM(log_level_t, {
-    {log_level_t::trace, "trace"},
-    {log_level_t::debug, "debug"},
-    {log_level_t::info, "info"},
-    {log_level_t::warn, "warning"},
-    {log_level_t::err, "error"},
-    {log_level_t::critical, "critical"},
-    {log_level_t::off, "off"},
-  })
-// clang-format on
 
 inline auto
 operator>>(std::istream &in, log_level_t &l) -> std::istream & {
