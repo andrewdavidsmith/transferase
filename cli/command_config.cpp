@@ -110,10 +110,6 @@ command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
                  "name of the 'select' metadata");
   app.add_option("-d,--methylome-dir", cfg.methylome_dir,
                  "name of a local directory to search for methylomes");
-  app.add_option("-v,--log-level", cfg.log_level,
-                 std::format("log level {}", xfr::log_level_help_str))
-    ->option_text(std::format("[{}]", to_string_view(log_level_default)))
-    ->transform(CLI::CheckedTransformer(xfr::str_to_level, CLI::ignore_case));
   app.add_option("-g,--genomes", genomes,
                  "download index files for these genomes "
                  "(comma separated list, e.g. hg38,mm39)")
