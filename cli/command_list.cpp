@@ -27,7 +27,7 @@ xfr list /path/to/some_directory ../relative/path
 #include "CLI11/CLI11.hpp"
 
 #include <algorithm>
-#include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
+#include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <iostream>

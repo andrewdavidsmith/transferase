@@ -76,11 +76,11 @@ main(int argc, char *argv[]) {  // NOLINT(*-c-arrays)
     app.add_subcommand("server", "run a server to respond to lookup queries")
       ->callback([&]{command_server_main(argc - 1, argv + 1);});
     // direct options
-    app.set_version_flag("--version", VERSION, "Print program version")
+    app.set_version_flag("--version", VERSION, "print program version")
       ->callback_priority(CLI::CallbackPriority::FirstPreHelp);
     app.add_flag("--license", [&](auto) {
       std::print("{}", license_text); throw CLI::Success(); },
-      "Print full license")
+      "print full license")
       ->callback_priority(CLI::CallbackPriority::FirstPreHelp);
     // NOLINTEND(cppcoreguidelines-avoid-c-arrays,cppcoreguidelines-pro-bounds-pointer-arithmetic)
     // clang-format on

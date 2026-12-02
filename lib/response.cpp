@@ -19,9 +19,6 @@ namespace transferase {
 [[nodiscard]] auto
 compose(std::span<char> buffer, const response_header &hdr) noexcept
   -> std::error_code {
-  // [[nodiscard]] auto
-  // compose(char *first, const char *last, const response_header &hdr) noexcept
-  //   -> std::error_code {
   // ADS: use to_chars here
   const auto s = std::format("{}\t{}\t{}\t{}\t{}\n", hdr.status.value(),
                              VERSION, hdr.cols, hdr.rows, hdr.n_bytes);
@@ -36,9 +33,6 @@ compose(std::span<char> buffer, const response_header &hdr) noexcept
 [[nodiscard]] auto
 parse(const std::span<const char> buffer, response_header &hdr) noexcept
   -> std::error_code {
-  // [[nodiscard]] auto
-  // parse(const char *first, const char *last, response_header &hdr) noexcept
-  //   -> std::error_code {
   static constexpr auto delim = '\t';
   static constexpr auto term = '\n';
 
