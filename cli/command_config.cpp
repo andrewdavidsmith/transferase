@@ -11,7 +11,7 @@ Configure transferase on your system. The default config directory is
 '${HOME}/.config/transferase'. This command will also retrieve other data,
 depending on how you specify the '--download' argument. By default it will get
 index files that are used to accelerate queries, and retrieve metadata files for
-MethBase2. This command has modes that allow you to update an existing
+Methbase. This command has modes that allow you to update an existing
 configuration or reset a configuration to default values. Note: configuration is
 not strictly needed, as most other commands can run with all information
 provided on the command line. If you are interacting with multiple servers, for
@@ -107,7 +107,7 @@ command_config_main(const std::span<char *> args)
   app.add_option("-x,--index-dir", cfg.index_dir,
                  "name of a directory to store genome index files");
   app.add_option("--methbase-metadata", cfg.methbase_metadata_dataframe,
-                 "name of the MethBase2 metadata dataframe");
+                 "name of the Methbase metadata dataframe");
   app.add_option("--select-metadata", cfg.select_metadata,
                  "name of the 'select' metadata");
   app.add_option("-d,--methylome-dir", cfg.methylome_dir,
@@ -128,11 +128,11 @@ command_config_main(const std::span<char *> args)
     ->option_text(" ")
     ->excludes(all_defaults_opt);
   app.add_flag("--update", update_config, "keep values previously configured");
-  const auto quiet_opt = app.add_flag("-q,--quiet", [&](auto) { cfg.log_level = log_level_t::err; },
+  const auto quiet_opt = app.add_flag("--quiet", [&](auto) { cfg.log_level = log_level_t::err; },
                "only report errors while running")
     ->option_text(" ");
   // const auto verbose_opt =
-  app.add_flag("-v,--verbose", [&](auto) { cfg.log_level = log_level_t::debug; },
+  app.add_flag("--debug", [&](auto) { cfg.log_level = log_level_t::debug; },
                "report debug information while running")
     ->excludes(quiet_opt)
     ->option_text(" ");
