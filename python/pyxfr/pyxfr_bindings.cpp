@@ -63,9 +63,7 @@ When in doubt, consult the module reference at the location listed above.
 
 auto
 initialize_pyxfr() -> void {
-  namespace xfr = transferase;
-  xfr::logger::instance(xfr::shared_from_cout(), "pyxfr",
-                        xfr::log_level_t::error);
+  transferase::logger::instance(log_level_t::err, "pyxfr");
 }
 
 NB_MODULE(pyxfr, the_module) {
