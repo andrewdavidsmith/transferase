@@ -27,7 +27,9 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(asio)
 FetchContent_GetProperties(asio SOURCE_DIR ASIO_SOURCE_DIR)
 
-file(GLOB cpp_files "*.cpp")
+# ADS: leading alpha char is to avoid temporary file names and others that
+# wouldn't be intended as source files
+file(GLOB cpp_files "[a-zA-Z]*.cpp")
 
 # Gather all the object files that will be put in the static library
 # and prepare to compile them.
