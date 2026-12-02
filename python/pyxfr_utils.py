@@ -75,13 +75,13 @@ def generate_bins(genome_index, bin_size):
 
 def load_methbase_metadata(genome, config_dir=None):
     """
-    Load the MethBase2 metadata as a pandas data frame. Returns a pandas data
+    Load the Methbase metadata as a pandas data frame. Returns a pandas data
     frame.
 
     Parameters
     ----------
 
-    genome (str): load the MethBase2 metadata for this genome assembly.
+    genome (str): load the Methbase metadata for this genome assembly.
     """
     if not pandas_available:
         raise ImportError(

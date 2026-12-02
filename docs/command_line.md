@@ -100,7 +100,7 @@ Summary:
   default. You choose the genomes to configure.
 
 - The public transferase server gives you access to methylomes from
-  [MethBase2](https://github.com/smithlabcode/methbase#genomes), which is big
+  [Methbase](https://github.com/smithlabcode/methbase#genomes), which is big
   and growing.
 
 - The methylome names are SRA accessions and connect to biological or clinical
@@ -374,7 +374,7 @@ If you try to use intervals that run past the ends of chromosomes, possibly
 because you mixed up two species, you will get an error. Transferase only
 deals with "primary" chromosomes, which are usually the autosomes, the sex
 chromosomes and mitochondria (and chloroplast, when the plant methylomes in
-MethBase2 are made public). Any chromosome names with "chrUn" or "random"
+Methbase are made public). Any chromosome names with "chrUn" or "random"
 result in errors if they are used with the public transferase server. If you
 run your own server, they are fine as long as they were in your original
 reference genome.
@@ -644,11 +644,11 @@ useful if you have [your own data](#your-data).
 Transferase has a command to help select methylomes for your analysis. Before
 explaining the command, here's a recap of the motivation.
 
-The public transferase server connects to MethBase2, and all methylomes are
+The public transferase server connects to Methbase, and all methylomes are
 named according to a SRA experiment accessions. An example is SRX096522. If
 you know the paper you are interested in, then you can look up the accessions
-for "experiments" and they are likely available in MethBase2. You could also
-look at the methylomes from MethBase2 in the list at the UCSC Genome Browser.
+for "experiments" and they are likely available in Methbase. You could also
+look at the methylomes from Methbase in the list at the UCSC Genome Browser.
 But this is tedious, not a great way to start exploratory data analysis, and
 even if you can remember the numbers, your labmates and collaborators never
 will.
@@ -694,7 +694,7 @@ video. I will try to incoporate these in a future version of this document.
 For now, get more details from the built-in help displayed by typing `h` and
 experimenting.
 
-**Labels** The "labels" we associate with each methylome in MethBase2, which
+**Labels** The "labels" we associate with each methylome in Methbase, which
 you can browse using `xfr select`, are only as good as the information people
 upload to GEO and SRA at NCBI (or ENA or DDBJ). Just prior to writing the
 first explanation for the `select` command I found methylomes labeled with the
@@ -982,7 +982,7 @@ the directory that contains `my_indexes`, you can specify it on the command
 line like `-x $(pwd)/my_indexes ...`
 
 With this configuration, you can do a query almost exactly as if you were
-querying MethBase2 on the transferase server:
+querying Methbase on the transferase server:
 
 ```console
 xfr query -c my_config -g hg38 -i cpgIslandExtUnmasked_hg38.bed3 \

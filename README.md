@@ -36,12 +36,12 @@ individual user, or remotely granting more users access to larger volumes of
 data. With a good network connection, queries to a remote transferase server
 can be faster than similar analysis of locally stored files.
 
-A public transferase server currently provides access to MethBase2, a
-methylome database with roughly 14,000 vertebrate methylomes (as of
-2025-06-25) that are whole-genome, sequencing-based and *high-quality*. Most
-of these are split between human and mouse. The transferase clients include
-tools to help identify which among those methylomes might be useful to inform
-specific biological questions.
+A public transferase server currently provides access to Methbase, a methylome
+database with over 17,000 vertebrate methylomes (as of 2026-12-01) that are
+whole-genome, sequencing-based and *high-quality*. Most of these are split
+between human and mouse. The transferase clients include tools to help identify
+which among those methylomes might be useful to inform specific biological
+questions.
 
 - If you work on Mac or Linux, there are lots of ways to get and use
   transferase.

@@ -54,7 +54,7 @@ etc.). If the genomes don't exist or are not on the server, you should see a
 `RuntimeError` exception in Python, indicating a problem downloading. The
 server can't tell the difference between an invalid genome assembly name, one
 that is misspelled, and a real one that simply isn't on the server. You can
-find the list of available genomes by checking out MethBase2 through the UCSC
+find the list of available genomes by checking out Methbase through the UCSC
 Genome Browser, or using a command I will show below.
 
 With the setup has completed, we can get a client object:
@@ -243,7 +243,7 @@ based on a given set of genomic intervals. This means you can use the same
 functions to manipulate the levels, for example `get_wmean(i,j)` or
 `get_n_meth(i, j)`, and the conversion to numpy arrays.
 
-You can get the metadata for MethBase2 methylomes available on the public
+You can get the metadata for Methbase methylomes available on the public
 transferase server. Here is the command and along with what you might expect
 to see:
 

@@ -102,14 +102,14 @@ get_wmeans <- function(levels_matrix, has_n_covered, min_count = 1) {
 
 #' Load methbase metadata
 #'
-#' Load a data frame with the current metadata from MethBase2.
+#' Load a data frame with the current metadata from Methbase.
 #'
 #' @param genome The reference genome for which you want metadata.
 #'
 #' @param config_dir The configuration directory. Unless set specifically with
 #'   the config_xfr() function, this should be left empty.
 #'
-#' @return A data frame with the current MethBase2 metadata.
+#' @return A data frame with the current Methbase metadata.
 #'
 #' @details
 #'

@@ -9,7 +9,7 @@ select methylomes based on metadata related to biological samples
 )";
 
 static constexpr auto description = R"(
-This command interacts with MethBase2 metadata files for experiments, allowing
+This command interacts with Methbase metadata files for experiments, allowing
 methylomes to be selected based on information about the associated biological
 samples. This command uses a text-based user interface with list navigation. A
 genome must be specified because the selection can only be done for one genome

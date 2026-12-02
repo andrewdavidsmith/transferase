@@ -63,7 +63,7 @@ etc.). If the genomes don't exist or are not on the server, you should see a
 `RuntimeError` exception in Python, indicating a problem downloading. The
 server can't tell the difference between an invalid genome assembly name, one
 that is misspelled, and a real one that simply isn't on the server. You can
-find the list of available genomes by checking out MethBase2 through the UCSC
+find the list of available genomes by checking out Methbase through the UCSC
 Genome Browser, or using a command I will show below.
 
 With the setup has completed, we can get a client object:
