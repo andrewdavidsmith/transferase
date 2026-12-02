@@ -81,6 +81,7 @@ xfr query -s localhost -p 5000 -x index_dir \
 #include <memory>
 #include <print>
 #include <ranges>
+#include <span>
 #include <stdexcept>  // for std::runtime_error
 #include <string>
 #include <string_view>
@@ -403,7 +404,7 @@ get_methylome_names(const std::vector<std::string> &possibly_methylome_names,
 }
 
 auto
-command_query_main(int argc, char *argv[]) -> int {  // NOLINT
+command_query_main(const std::span<char *> args) -> int {
   static constexpr auto command = "query";
   static constexpr auto max_bin_window_step = 1'000'000;
   static const auto usage = std::format("Usage: xfr {} [options]", command);
@@ -443,10 +444,9 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
     xfr::client_config::get_default_config_dir(default_config_dir_error);
 
   CLI::App app{about_msg};
-  argv = app.ensure_utf8(argv);
   app.formatter(std::make_shared<transferase_formatter>());
   app.usage(usage);
-  if (argc >= 2)
+  if (std::ssize(args) >= 2)
     app.footer(description_msg);
   app.get_formatter()->label("REQUIRED", " ");
 
@@ -546,11 +546,11 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
     ->option_text(" ");
   // clang-format on
 
-  if (argc < 2) {
+  if (std::ssize(args) < 2) {
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, argc, argv);
+  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
 
   xfr::logger::instance(cfg.log_level, command);
 

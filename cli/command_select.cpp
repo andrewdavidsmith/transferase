@@ -13,9 +13,9 @@ This command interacts with MethBase2 metadata files for experiments, allowing
 methylomes to be selected based on information about the associated biological
 samples. This command uses a text-based user interface with list navigation. A
 genome must be specified because the selection can only be done for one genome
-at a time. The selected methylomes are output to a text file with one
-methylome accession per line. The purpose of this file is to serve as input
-for transferase queries.
+at a time. The selected methylomes are output to a text file with one methylome
+accession per line. The purpose of this file is to serve as input for
+transferase queries.
 )";
 
 static constexpr auto examples = R"(
@@ -53,6 +53,7 @@ xfr select -o output_file.txt -g hg38
 #include <print>
 #include <ranges>
 #include <regex>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -1295,8 +1296,7 @@ register_signals() {
 }
 
 auto
-command_select_main(int argc,
-                    char *argv[]) -> int {  // NOLINT(*-c-arrays)
+command_select_main(const std::span<char *> args) -> int {
   static constexpr auto command = "select";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -1313,10 +1313,9 @@ command_select_main(int argc,
   bool list_genomes{};
 
   CLI::App app{about_msg};
-  argv = app.ensure_utf8(argv);
   app.formatter(std::make_shared<transferase_formatter>());
   app.usage(usage);
-  if (argc >= 2)
+  if (std::ssize(args) >= 2)
     app.footer(description_msg);
   app.get_formatter()->column_width(column_width_default);
   app.get_formatter()->label("REQUIRED", "");
@@ -1338,12 +1337,11 @@ command_select_main(int argc,
   group->require_option(1);
   // clang-format on
 
-  if (argc < 2) {
+  if (std::ssize(args) < 2) {
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-
-  CLI11_PARSE(app, argc, argv);
+  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
 
   try {
     using transferase::client_config;
@@ -1420,11 +1418,10 @@ command_select_main(int argc,
 #else
 
 #include <print>  // NOLINT(build/include)
+#include <span>
 
 auto
-command_select_main([[maybe_unused]] int argc,
-                    [[maybe_unused]] char *argv[])
-  -> int {  // NOLINT(*-c-arrays)
+command_select_main(const std::span<char *>) -> int {
   std::println("the 'select' command was not built");
   return EXIT_SUCCESS;
 }

@@ -51,6 +51,7 @@ xfr config -c ./local_server_config --download none \
 #include <map>
 #include <memory>
 #include <print>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -59,7 +60,8 @@ xfr config -c ./local_server_config --download none \
 #include <vector>
 
 auto
-command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
+command_config_main(const std::span<char *> args)
+  -> int {  // NOLINT(*-c-arrays)
   static constexpr auto log_level_default = log_level_t::info;
   static constexpr auto download_policy_default =
     transferase::download_policy_t::missing;
@@ -86,11 +88,11 @@ command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   xfr::download_policy_t download_policy{download_policy_default};
 
   CLI::App app{about_msg};
-  argv = app.ensure_utf8(argv);
+  // argv = app.ensure_utf8(argv);
   app.formatter(std::make_shared<transferase_formatter>());
 
   app.usage(usage);
-  if (argc >= 2)
+  if (std::ssize(args) >= 2)
     app.footer(description_msg);
   app.get_formatter()->column_width(column_width_default);
   app.get_formatter()->label("REQUIRED", "");
@@ -139,11 +141,11 @@ command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     ->excludes(quiet_opt);
   // clang-format on
 
-  if (argc < 2) {
+  if (std::ssize(args) < 2) {
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, argc, argv);
+  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
 
   xfr::logger::instance(cfg.log_level, command);
 

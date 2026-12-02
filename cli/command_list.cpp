@@ -34,14 +34,14 @@ xfr list /path/to/some_directory ../relative/path
 #include <memory>
 #include <print>
 #include <ranges>  // IWYU pragma: keep
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <vector>
 
 auto
-command_list_main(int argc, char *argv[])  // NOLINT(*-c-arrays)
-  -> int {
+command_list_main(const std::span<char *> args) -> int {
   static constexpr auto command = "list";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -56,10 +56,10 @@ command_list_main(int argc, char *argv[])  // NOLINT(*-c-arrays)
   std::vector<std::string> directories;
 
   CLI::App app{about_msg};
-  argv = app.ensure_utf8(argv);
+  // argv = app.ensure_utf8(argv);
   app.formatter(std::make_shared<transferase_formatter>());
   app.usage(usage);
-  if (argc >= 2)
+  if (std::ssize(args) >= 2)
     app.footer(description_msg);
   app.get_formatter()->column_width(column_width_default);
   app.get_formatter()->label("REQUIRED", "REQD");
@@ -79,12 +79,11 @@ command_list_main(int argc, char *argv[])  // NOLINT(*-c-arrays)
   app.add_flag("-v,--verbose", verbose, "print more info");
   // clang-format on
 
-  if (argc < 2) {
+  if (std::ssize(args) < 2) {
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-
-  CLI11_PARSE(app, argc, argv);
+  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
 
   std::error_code ec;
   std::vector<std::string> canonical_directories;

@@ -46,6 +46,7 @@ xfr server -s localhost -d methylomes -x indexes
 #include <map>
 #include <memory>  // std::make_shared
 #include <print>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -75,7 +76,7 @@ check_directory(const auto &dirname, std::error_code &ec) -> std::string {
 }
 
 auto
-command_server_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
+command_server_main(const std::span<char *> args) -> int {
   static constexpr auto log_level_default = spdlog::level::level_enum::debug;
   static constexpr auto command = "server";
   static const auto usage =
@@ -97,10 +98,9 @@ command_server_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   bool daemonize{false};
 
   CLI::App app{about_msg};
-  argv = app.ensure_utf8(argv);
   app.formatter(std::make_shared<transferase_formatter>());
   app.usage(usage);
-  if (argc >= 2)
+  if (std::ssize(args) >= 2)
     app.footer(description_msg);
   app.get_formatter()->column_width(column_width_default);
   app.get_formatter()->label("REQUIRED", "REQD");
@@ -132,11 +132,11 @@ command_server_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   app.add_flag("--daemonize", daemonize, "daemonize the server");
   // clang-format on
 
-  if (argc < 2) {
+  if (std::ssize(args) < 2) {
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, argc, argv);
+  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
 
   // Attempting to load values from config file in cfg.config_file but
   // deferring error reporting as all values might have been specified on the

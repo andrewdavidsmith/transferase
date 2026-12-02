@@ -41,6 +41,7 @@ xfr compress -u -d methylome_dir -m methylome_name -o output_dir
 #include <map>
 #include <memory>
 #include <print>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -49,7 +50,7 @@ xfr compress -u -d methylome_dir -m methylome_name -o output_dir
 #include <vector>
 
 auto
-command_compress_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
+command_compress_main(const std::span<char *> args) -> int {
   static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "compress";
   static const auto usage =
@@ -68,10 +69,9 @@ command_compress_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   namespace xfr = transferase;
 
   CLI::App app{about_msg};
-  argv = app.ensure_utf8(argv);
   app.formatter(std::make_shared<transferase_formatter>());
   app.usage(usage);
-  if (argc >= 2)
+  if (std::ssize(args) >= 2)
     app.footer(description_msg);
   app.get_formatter()->column_width(column_width_default);
   app.get_formatter()->label("REQUIRED", "REQD");
@@ -91,11 +91,11 @@ command_compress_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     ->transform(CLI::CheckedTransformer(xfr::str_to_level, CLI::ignore_case));
   // clang-format on
 
-  if (argc < 2) {
+  if (std::ssize(args) < 2) {
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, argc, argv);
+  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
 
   xfr::logger::instance(log_level_default, command);
 
