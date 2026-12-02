@@ -113,6 +113,11 @@ public:
     return l;
   }
 
+  auto
+  set_level(const log_level_t l) {
+    spdlog::set_level(l);
+  }
+
 private:
   logger(const log_level_t min_log_level, const std::string &appname,
          const std::string &log_file);
