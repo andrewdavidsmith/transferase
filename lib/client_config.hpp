@@ -6,17 +6,20 @@
 #include "download_policy.hpp"  // IWYU pragma: keep
 #include "logger.hpp"           // IWYU pragma: keep
 
-#include "nlohmann/json.hpp"  // IWYU pragma: keep
-
-#include <spdlog/spdlog.h>
+#include "nlohmann/json.hpp"
 
 #include <cstdint>
 #include <format>
 #include <string>
 #include <system_error>
-#include <type_traits>  // for std::true_type
-#include <utility>      // for std::to_underlying, std::unreachable
-#include <vector>       // IWYU pragma: keep
+#include <type_traits>
+#include <utility>
+
+namespace spdlog {
+namespace level {
+enum level_enum : int;
+}
+}  // namespace spdlog
 
 namespace transferase {
 

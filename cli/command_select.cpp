@@ -37,7 +37,7 @@ xfr select -o output_file.txt -g hg38
 #include <algorithm>
 #include <array>
 #include <cassert>
-#include <cctype>  // for std::isprint
+#include <cctype>
 #include <chrono>
 #include <csignal>
 #include <cstdint>
@@ -202,8 +202,8 @@ load_data(const std::string &json_filename)
 
 static auto
 mvprintw_wrap(const int y, const int x, const std::string &s) {
-  // NOLINTNEXTLINE (*-vararg)
   const auto s_cols = s.substr(0, COLS - 1);
+  // NOLINTNEXTLINE (*-vararg)
   const auto ret = mvprintw(y, x, "%s", std::data(s_cols));
   if (ret != OK)
     throw std::runtime_error(
@@ -1296,7 +1296,7 @@ register_signals() {
 }
 
 auto
-command_select_main(const std::span<char *> args) -> int {
+command_select_main(int argc, char *argv[]) -> int {  // NOLINT
   static constexpr auto command = "select";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -1304,6 +1304,8 @@ command_select_main(const std::span<char *> args) -> int {
     std::format("xfr {}: {}", rstrip(command), rstrip(about));
   static const auto description_msg =
     std::format("{}\n{}", rstrip(description), rstrip(examples));
+
+  const auto args = std::span(argv, argc);
 
   std::string input_file;
   std::string genome_name;
@@ -1418,10 +1420,10 @@ command_select_main(const std::span<char *> args) -> int {
 #else
 
 #include <print>  // NOLINT(build/include)
-#include <span>
+#include <span>   // NOLINT(build/include)
 
 auto
-command_select_main(const std::span<char *>) -> int {
+command_select_main(int, char **) -> int {
   std::println("the 'select' command was not built");
   return EXIT_SUCCESS;
 }

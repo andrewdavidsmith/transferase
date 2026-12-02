@@ -5,14 +5,16 @@
 
 #include "request_type_code.hpp"
 
+#include <algorithm>
 #include <array>
-#include <cstdint>  // for uint32_t
+#include <cstdint>
 #include <format>
-#include <iterator>  // for std::size
+#include <iterator>
+#include <ranges>
 #include <string>
 #include <system_error>
-#include <type_traits>  // for true_type
-#include <utility>      // for to_underlying, pair, unreachable
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace transferase {
@@ -120,8 +122,10 @@ struct request {
     std::string s;
     s +=
       std::format("{}\t{}\t{}", to_string(request_type), index_hash, aux_value);
-    for (const auto &methylome_name : methylome_names)
-      s += std::format("\t{}", methylome_name);
+    std::ranges::for_each(methylome_names,
+                          [&](const auto &m) { s += std::format("\t{}", m); });
+    // for (const auto &methylome_name : methylome_names)
+    //   s += std::format("\t{}", methylome_name);
     return std::format("{}\n", s);
   }
 };

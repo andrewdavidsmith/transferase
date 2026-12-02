@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "utilities.hpp"
+#include "logger.hpp"  // IWYU pragma: keep
 
 #include <spdlog/spdlog.h>
 

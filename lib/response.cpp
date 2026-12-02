@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "response.hpp"
 
@@ -29,43 +8,50 @@
 
 #include <algorithm>
 #include <cassert>
-#include <charconv>  // for std::from_chars
+#include <charconv>
 #include <format>
 #include <ranges>  // IWYU pragma: keep
 #include <string>
-#include <type_traits>  // for std::underlying_type_t
+#include <type_traits>
 
 namespace transferase {
 
 [[nodiscard]] auto
-compose(char *first, const char *last, const response_header &hdr) noexcept
+compose(std::span<char> buffer, const response_header &hdr) noexcept
   -> std::error_code {
+  // [[nodiscard]] auto
+  // compose(char *first, const char *last, const response_header &hdr) noexcept
+  //   -> std::error_code {
   // ADS: use to_chars here
   const auto s = std::format("{}\t{}\t{}\t{}\t{}\n", hdr.status.value(),
                              VERSION, hdr.cols, hdr.rows, hdr.n_bytes);
-  assert(std::ranges::ssize(s) <
-         std::distance(const_cast<const char *>(first), last));
-  const auto data_end = std::ranges::copy(s, first);  // in_out_result
-  if (data_end.out == last)
+  assert(std::ranges::ssize(s) < std::ssize(buffer));
+  const auto data_end =
+    std::ranges::copy(s, std::begin(buffer));  // in_out_result
+  if (data_end.out == std::cend(buffer))
     return std::make_error_code(std::errc::result_out_of_range);
   return std::error_code{};
 }
 
 [[nodiscard]] auto
-parse(const char *first, const char *last, response_header &hdr) noexcept
+parse(const std::span<const char> buffer, response_header &hdr) noexcept
   -> std::error_code {
+  // [[nodiscard]] auto
+  // parse(const char *first, const char *last, response_header &hdr) noexcept
+  //   -> std::error_code {
   static constexpr auto delim = '\t';
   static constexpr auto term = '\n';
 
-  auto cursor = first;
+  auto cursor = std::cbegin(buffer);
+  const auto last = std::to_address(std::cend(buffer));
 
   // status
   std::underlying_type_t<server_error_code> tmp{};
   {
-    const auto [ptr, ec] = std::from_chars(cursor, last, tmp);
+    const auto [ptr, ec] = std::from_chars(std::to_address(cursor), last, tmp);
     if (ec != std::errc{})
       return server_error_code::server_failure;
-    cursor = ptr;
+    cursor += std::distance(std::to_address(cursor), ptr);
   }
   hdr.status = static_cast<server_error_code>(tmp);
   if (*cursor != delim)
@@ -73,7 +59,7 @@ parse(const char *first, const char *last, response_header &hdr) noexcept
   ++cursor;
 
   // version
-  const auto ver_end = std::find(cursor, last, delim);
+  const auto ver_end = std::find(cursor, std::cend(buffer), delim);
   if (*ver_end != delim)
     return server_error_code::server_failure;
   hdr.xfr_version = std::string{cursor, ver_end};
@@ -82,10 +68,11 @@ parse(const char *first, const char *last, response_header &hdr) noexcept
 
   // response cols
   {
-    const auto [ptr, ec] = std::from_chars(cursor, last, hdr.cols);
+    const auto [ptr, ec] =
+      std::from_chars(std::to_address(cursor), last, hdr.cols);
     if (ec != std::errc{})
       return server_error_code::server_failure;
-    cursor = ptr;
+    cursor += std::distance(std::to_address(cursor), ptr);
   }
   if (*cursor != delim)
     return server_error_code::server_failure;
@@ -93,19 +80,21 @@ parse(const char *first, const char *last, response_header &hdr) noexcept
 
   // response rows
   {
-    const auto [ptr, ec] = std::from_chars(cursor, last, hdr.rows);
+    const auto [ptr, ec] =
+      std::from_chars(std::to_address(cursor), last, hdr.rows);
     if (ec != std::errc{})
       return server_error_code::server_failure;
-    cursor = ptr;
+    cursor += std::distance(std::to_address(cursor), ptr);
   }
   ++cursor;
 
   // response n_bytes
   {
-    const auto [ptr, ec] = std::from_chars(cursor, last, hdr.n_bytes);
+    const auto [ptr, ec] =
+      std::from_chars(std::to_address(cursor), last, hdr.n_bytes);
     if (ec != std::errc{})
       return server_error_code::server_failure;
-    cursor = ptr;
+    cursor += std::distance(std::to_address(cursor), ptr);
   }
 
   // terminator
@@ -120,13 +109,13 @@ parse(const char *first, const char *last, response_header &hdr) noexcept
 compose(
   response_header_buffer &buf,  // cppcheck-suppress constParameterReference
   const response_header &hdr) noexcept -> std::error_code {
-  return compose(std::data(buf), std::data(buf) + resp_hdr_sz, hdr);
+  return compose(std::span(std::data(buf), resp_hdr_sz), hdr);
 }
 
 [[nodiscard]] auto
 parse(const response_header_buffer &buf, response_header &hdr) noexcept
   -> std::error_code {
-  return parse(std::data(buf), std::data(buf) + resp_hdr_sz, hdr);
+  return parse(std::span(std::data(buf), resp_hdr_sz), hdr);
 }
 
 [[nodiscard]] auto

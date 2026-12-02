@@ -2,17 +2,12 @@
 
 #include "logger.hpp"
 
-#include <array>
-#include <cerrno>
-#include <iterator>
+#include <spdlog/sinks/basic_file_sink.h>  // IWYU pragma: keep
+#include <spdlog/spdlog.h>
+
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include <string_view>
-#include <system_error>
-
-#include <spdlog/sinks/basic_file_sink.h>
-#include <spdlog/spdlog.h>
 
 namespace transferase {
 

@@ -6,7 +6,7 @@
 #include "level_container.hpp"
 #include "level_element.hpp"
 #include "libdeflate_adapter.hpp"
-#include "logger.hpp"
+#include "logger.hpp"  // IWYU pragma: keep
 #include "methylome.hpp"
 #include "methylome_set.hpp"
 #include "query_container.hpp"  // IWYU pragma: keep

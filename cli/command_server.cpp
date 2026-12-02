@@ -26,33 +26,32 @@ Examples:
 xfr server -s localhost -d methylomes -x indexes
 )";
 
-#include "cli_common.hpp"
-
-#include "logger.hpp"
-#include "request.hpp"
-#include "server.hpp"
-#include "server_config.hpp"
-#include "utilities.hpp"
-
-#include "CLI11/CLI11.hpp"
-
 #include <config.h>
-
 #include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
 #include <filesystem>
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <map>
 #include <memory>  // std::make_shared
 #include <print>
 #include <span>
+#include <spdlog/spdlog.h>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <tuple>
 #include <variant>  // IWYU pragma: keep
 #include <vector>
+
+#include "CLI11/CLI11.hpp"
+#include "cli_common.hpp"
+#include "logger.hpp"
+#include "request.hpp"
+#include "server.hpp"
+#include "server_config.hpp"
+#include "utilities.hpp"
 
 [[nodiscard]] static auto
 check_directory(const auto &dirname, std::error_code &ec) -> std::string {
@@ -76,7 +75,8 @@ check_directory(const auto &dirname, std::error_code &ec) -> std::string {
 }
 
 auto
-command_server_main(const std::span<char *> args) -> int {
+command_server_main(int argc, char *argv[]) -> int {  // NOLINT
+  auto args = std::span(argv, argc);
   static constexpr auto log_level_default = spdlog::level::level_enum::debug;
   static constexpr auto command = "server";
   static const auto usage =
@@ -158,11 +158,6 @@ command_server_main(const std::span<char *> args) -> int {
     std::println("A log file with write perms is needed to daemonize");
     return EXIT_FAILURE;
   }
-
-  std::shared_ptr<std::ostream> log_file =
-    cfg.log_file.empty()
-      ? std::make_shared<std::ostream>(std::cout.rdbuf())
-      : std::make_shared<std::ofstream>(cfg.log_file, std::ios::app);
 
   const bool cfg_is_valid = cfg.validate(error);
   if (!cfg_is_valid || error) {

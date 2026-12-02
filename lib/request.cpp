@@ -7,11 +7,11 @@
 
 #include <algorithm>
 #include <cassert>
-#include <cctype>    // for isalnum, std::isalnum
-#include <charconv>  // std::from_chars
+#include <cctype>
+#include <charconv>
 #include <format>
-#include <iterator>  // for std::size, std::distance, std::iterator_traits
-#include <ranges>    // IWYU pragma: keep
+#include <iterator>
+#include <ranges>  // IWYU pragma: keep
 #include <string>
 
 namespace transferase {
@@ -22,44 +22,40 @@ std::uint32_t request::min_window_size = request::min_window_size_default;
 std::uint32_t request::min_window_step = request::min_window_step_default;
 
 [[nodiscard]] STATIC INLINE auto
-compose(char *buffer, const char *last, const request &req) -> std::error_code {
+compose(std::span<char> buffer, const request &req) -> std::error_code {
   // ADS: use to_chars here
   const auto s = req.tostring();
   if (std::size(s) >= request_buffer_size)
     return request_error_code::request_too_large;
 
-#ifndef NDEBUG
-  typedef std::iterator_traits<char *>::difference_type diff_type;
-  const auto buffer_const = static_cast<const char *>(buffer);
-  const auto dt_size_s = static_cast<diff_type>(std::size(s));
-  assert(dt_size_s < std::distance(buffer_const, last));
-#endif
+  assert(std::size(s) < std::size(buffer));
 
   // std::ranges::in_out_result
-  auto data_end = std::ranges::copy(s, buffer);
-  if (data_end.out == last)
+  auto data_end = std::ranges::copy(s, std::begin(buffer));
+  if (data_end.out == std::cend(buffer))
     return std::make_error_code(std::errc::result_out_of_range);
   *data_end.out = '\0';  // enables strlen, convenient for debugging
   return std::error_code{};
 }
 
 [[nodiscard]] STATIC inline auto
-parse(const char *buffer, const char *last, request &req) -> std::error_code {
+parse(const std::span<const char> buffer, request &req) -> std::error_code {
   static constexpr auto delim = '\t';
   static constexpr auto term = '\n';
 
   req = request{};  // reset everything
 
-  auto cursor = buffer;
+  auto cursor = std::cbegin(buffer);
+  const auto last = std::to_address(std::cend(buffer));
 
   // request type
   {
     std::underlying_type_t<request_type_code> tmp{};
-    const auto [ptr, ec] = std::from_chars(cursor, last, tmp);
+    const auto [ptr, ec] = std::from_chars(std::to_address(cursor), last, tmp);
     if (ec != std::errc{})
       return request_error_code::parse_error_request_type;
     req.request_type = static_cast<request_type_code>(tmp);
-    cursor = ptr;
+    cursor += std::distance(std::to_address(cursor), ptr);
   }
 
   // index hash
@@ -67,10 +63,11 @@ parse(const char *buffer, const char *last, request &req) -> std::error_code {
     return request_error_code::parse_error_index_hash;
   ++cursor;
   {
-    const auto [ptr, ec] = std::from_chars(cursor, last, req.index_hash);
+    const auto [ptr, ec] =
+      std::from_chars(std::to_address(cursor), last, req.index_hash);
     if (ec != std::errc{})
       return request_error_code::parse_error_index_hash;
-    cursor = ptr;
+    cursor += std::distance(std::to_address(cursor), ptr);
   }
 
   // aux value (either n_intervals or bin_size)
@@ -78,10 +75,11 @@ parse(const char *buffer, const char *last, request &req) -> std::error_code {
     return request_error_code::parse_error_aux_value;
   ++cursor;
   {
-    const auto [ptr, ec] = std::from_chars(cursor, last, req.aux_value);
+    const auto [ptr, ec] =
+      std::from_chars(std::to_address(cursor), last, req.aux_value);
     if (ec != std::errc{})
       return request_error_code::parse_error_aux_value;
-    cursor = ptr;
+    cursor += std::distance(std::to_address(cursor), ptr);
   }
 
   // methylome_names
@@ -95,8 +93,9 @@ parse(const char *buffer, const char *last, request &req) -> std::error_code {
     if (*cursor == delim)  // two delims in a row not allowed
       break;
     // find where the methylome name ends
-    const auto methylome_name_end = std::find_if_not(cursor, last, ok_name);
-    if (methylome_name_end == last)
+    const auto methylome_name_end =
+      std::find_if_not(cursor, std::cend(buffer), ok_name);
+    if (methylome_name_end == std::cend(buffer))
       return request_error_code::parse_error_methylome_names;
     req.methylome_names.emplace_back(cursor, methylome_name_end);
     cursor = methylome_name_end;
@@ -110,12 +109,12 @@ parse(const char *buffer, const char *last, request &req) -> std::error_code {
 [[nodiscard]] auto
 compose(request_buffer &buf,  // cppcheck-suppress constParameterReference
         const request &req) -> std::error_code {
-  return compose(std::data(buf), std::data(buf) + std::size(buf), req);
+  return compose(std::span(std::data(buf), std::size(buf)), req);
 }
 
 [[nodiscard]] auto
 parse(const request_buffer &buf, request &req) -> std::error_code {
-  return parse(std::data(buf), std::data(buf) + std::size(buf), req);
+  return parse(std::span(std::data(buf), std::size(buf)), req);
 }
 
 [[nodiscard]] auto

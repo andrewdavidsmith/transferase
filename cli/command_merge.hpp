@@ -3,9 +3,7 @@
 #ifndef CLI_COMMAND_MERGE_HPP_
 #define CLI_COMMAND_MERGE_HPP_
 
-#include <span>
-
 auto
-command_merge_main(const std::span<char *> args) -> int;
+command_merge_main(int argc, char *argv[]) -> int;  // NOLINT
 
 #endif  // CLI_COMMAND_MERGE_HPP_

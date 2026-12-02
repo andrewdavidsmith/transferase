@@ -1,37 +1,17 @@
-/* MIT License
- *
- * Copyright (c) 2024 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #ifndef LIB_RESPONSE_HPP_
 #define LIB_RESPONSE_HPP_
 
 #include <array>
-#include <cstddef>  // for std::byte
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <iterator>  // for std::size
+#include <iterator>
+#include <span>
 #include <string>
 #include <system_error>
-#include <utility>  // for std::move
+#include <utility>
 #include <vector>
 
 #include <config.h>
@@ -64,11 +44,11 @@ only_status(const std::error_code &status_arg) -> response_header {
 }
 
 [[nodiscard]] auto
-compose(char *first, const char *last, const response_header &hdr) noexcept
+compose(std::span<char> buffer, const response_header &hdr) noexcept
   -> std::error_code;
 
 [[nodiscard]] auto
-parse(const char *first, const char *last, response_header &hdr) noexcept
+parse(const std::span<const char> b, response_header &hdr) noexcept
   -> std::error_code;
 
 [[nodiscard]] auto

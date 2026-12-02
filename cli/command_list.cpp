@@ -20,7 +20,7 @@ xfr list /path/to/some_directory ../relative/path
 #include "cli_common.hpp"
 
 #include "genome_index.hpp"
-#include "logger.hpp"
+#include "logger.hpp"  // IWYU pragma: keep
 #include "methylome.hpp"
 #include "utilities.hpp"
 
@@ -31,6 +31,7 @@ xfr list /path/to/some_directory ../relative/path
 #include <filesystem>
 #include <format>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <print>
 #include <ranges>  // IWYU pragma: keep
@@ -41,7 +42,7 @@ xfr list /path/to/some_directory ../relative/path
 #include <vector>
 
 auto
-command_list_main(const std::span<char *> args) -> int {
+command_list_main(int argc, char *argv[]) -> int {  // NOLINT
   static constexpr auto command = "list";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -49,6 +50,8 @@ command_list_main(const std::span<char *> args) -> int {
     std::format("xfr {}: {}", rstrip(command), rstrip(about));
   static const auto description_msg =
     std::format("{}\n{}", rstrip(description), rstrip(examples));
+
+  const auto args = std::span(argv, argc);
 
   bool verbose{false};
   bool show_only_indexes{false};

@@ -5,7 +5,7 @@
 
 #include "level_container.hpp"
 #include "level_element.hpp"
-#include "logger.hpp"
+#include "logger.hpp"  // IWYU pragma: keep
 #include "query_container.hpp"
 #include "request.hpp"
 #include "response.hpp"
@@ -16,6 +16,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <format>
 #include <memory>
 #include <string>
 #include <system_error>

@@ -28,12 +28,13 @@ xfr merge -o merged.m16 -i SRX0123*.m16
 #include "utilities.hpp"
 
 #include "CLI11/CLI11.hpp"
+#include <spdlog/spdlog.h>
 
 #include <chrono>
 #include <cstdint>
-#include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
+#include <cstdlib>
 #include <format>
-#include <iterator>  // for std::size
+#include <iterator>
 #include <map>
 #include <memory>
 #include <print>
@@ -43,11 +44,11 @@ xfr merge -o merged.m16 -i SRX0123*.m16
 #include <string_view>
 #include <system_error>
 #include <tuple>
-#include <variant>  // IWYU pragma: keep
+#include <variant>
 #include <vector>
 
 auto
-command_merge_main(const std::span<char *> args) -> int {
+command_merge_main(int argc, char *argv[]) -> int {  // NOLINT
   static constexpr auto log_level_default = log_level_t::info;
   static constexpr auto command = "merge";
   static const auto usage =
@@ -58,6 +59,8 @@ command_merge_main(const std::span<char *> args) -> int {
     std::format("{}\n{}", rstrip(description), rstrip(examples));
 
   namespace xfr = transferase;
+
+  const auto args = std::span(argv, argc);
 
   log_level_t log_level{};
   std::string methylome_dir{};

@@ -3,9 +3,7 @@
 #ifndef CLI_COMMAND_SELECT_HPP_
 #define CLI_COMMAND_SELECT_HPP_
 
-#include <span>
-
 auto
-command_select_main(const std::span<char *>) -> int;
+command_select_main(int argc, char *argv[]) -> int;  // NOLINT
 
 #endif  // CLI_COMMAND_SELECT_HPP_

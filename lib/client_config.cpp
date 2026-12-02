@@ -2,6 +2,7 @@
 
 #include "client_config.hpp"
 #include "download.hpp"
+#include "download_policy.hpp"
 #include "genome_index_data.hpp"
 #include "genome_index_metadata.hpp"
 #include "remote_data_resource.hpp"
@@ -13,12 +14,12 @@
 #include <config.h>
 
 #include <cassert>
-#include <chrono>  // for std::chrono::operator-
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <fstream>
-#include <iterator>  // for std::size
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <system_error>

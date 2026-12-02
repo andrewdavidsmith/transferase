@@ -3,8 +3,8 @@
 #include "server.hpp"
 
 #include "connection.hpp"
+#include "logger.hpp"  // IWYU pragma: keep
 #include "server_config.hpp"
-#include "utilities.hpp"
 #include "xfr_signal_set.hpp"
 
 #include <asio.hpp>

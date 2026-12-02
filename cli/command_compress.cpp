@@ -24,17 +24,7 @@ xfr compress -d methylome_dir -m methylome_name -o output_dir
 xfr compress -u -d methylome_dir -m methylome_name -o output_dir
 )";
 
-#include "cli_common.hpp"
-
-#include "logger.hpp"
-#include "methylome.hpp"
-#include "methylome_metadata.hpp"
-#include "utilities.hpp"  // duration()
-
-#include "CLI11/CLI11.hpp"
-
 #include <spdlog/spdlog.h>
-
 #include <chrono>
 #include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
 #include <format>
@@ -48,9 +38,18 @@ xfr compress -u -d methylome_dir -m methylome_name -o output_dir
 #include <tuple>
 #include <variant>  // IWYU pragma: keep
 #include <vector>
+#include <iterator>
+
+#include "cli_common.hpp"
+#include "logger.hpp"
+#include "methylome.hpp"
+#include "methylome_metadata.hpp"
+#include "utilities.hpp"  // duration()
+#include "CLI11/CLI11.hpp"
 
 auto
-command_compress_main(const std::span<char *> args) -> int {
+command_compress_main(int argc, char *argv[]) -> int {  // NOLINT
+  auto args = std::span(argv, argc);
   static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "compress";
   static const auto usage =

@@ -2,6 +2,8 @@
 
 #include "command_check.hpp"
 
+#include <spdlog/spdlog.h>
+
 static constexpr auto about = R"(
 check the given files for correctness and consistency
 )";
@@ -24,19 +26,6 @@ Examples:
 xfr check -x index_dir -d methylome_dir
 )";
 
-#include "cli_common.hpp"
-#include "genome_index.hpp"
-#include "genome_index_set.hpp"
-#include "logger.hpp"
-#include "metadata_is_consistent.hpp"
-#include "methylome.hpp"
-#include "methylome_set.hpp"
-#include "utilities.hpp"
-
-#include "macos_helper.hpp"
-
-#include "CLI11/CLI11.hpp"
-
 #include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
 #include <format>
 #include <iterator>  // IWYU pragma: keep
@@ -51,8 +40,20 @@ xfr check -x index_dir -d methylome_dir
 #include <variant>  // IWYU pragma: keep
 #include <vector>
 
+#include "cli_common.hpp"
+#include "genome_index.hpp"
+#include "genome_index_set.hpp"
+#include "logger.hpp"
+#include "metadata_is_consistent.hpp"
+#include "methylome.hpp"
+#include "methylome_set.hpp"
+#include "utilities.hpp"
+#include "macos_helper.hpp"
+#include "CLI11/CLI11.hpp"
+
 auto
-command_check_main(const std::span<char *> args) -> int {
+command_check_main(int argc, char *argv[]) -> int {  // NOLINT
+  auto args = std::span(argv, argc);
   static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "check";
   static const auto usage =

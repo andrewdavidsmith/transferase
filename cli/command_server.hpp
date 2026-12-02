@@ -3,9 +3,7 @@
 #ifndef CLI_COMMAND_SERVER_HPP_
 #define CLI_COMMAND_SERVER_HPP_
 
-#include <span>
-
 auto
-command_server_main(const std::span<char *>) -> int;
+command_server_main(int argc, char *argv[]) -> int;  // NOLINT
 
 #endif  // CLI_COMMAND_SERVER_HPP_

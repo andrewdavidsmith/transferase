@@ -23,30 +23,31 @@ Examples:
 xfr index -v debug -x /path/to/index_directory -g hg38.fa
 )";
 
-#include "cli_common.hpp"
-
-#include "genome_index.hpp"
-#include "logger.hpp"
-#include "utilities.hpp"
-
-#include "CLI11/CLI11.hpp"
-
+#include <stdlib.h>  // for EXIT_FAILURE, EXIT_SUCCESS
+#include <spdlog/spdlog.h>
 #include <chrono>
 #include <format>
 #include <map>
 #include <memory>
 #include <print>
 #include <span>
-#include <stdlib.h>  // for EXIT_FAILURE, EXIT_SUCCESS
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <tuple>
 #include <variant>  // IWYU pragma: keep
 #include <vector>
+#include <iterator>
+
+#include "cli_common.hpp"
+#include "genome_index.hpp"
+#include "logger.hpp"
+#include "utilities.hpp"
+#include "CLI11/CLI11.hpp"
 
 auto
-command_index_main(const std::span<char *> args) -> int {
+command_index_main(int argc, char *argv[]) -> int {  // NOLINT
+  auto args = std::span(argv, argc);
   static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "index";
   static const auto usage =

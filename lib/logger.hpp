@@ -8,18 +8,16 @@
 #include <spdlog/spdlog.h>
 
 #include <array>
-#include <cassert>
-#include <cstdint>
 #include <format>
 #include <iostream>
+#include <iterator>
 #include <map>
-#include <memory>
 #include <ranges>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <thread>
-#include <tuple>  // IWYU pragma: keep
 #include <utility>
 
 namespace spdlog {
@@ -74,12 +72,12 @@ static const std::map<std::string, log_level_t> str_to_level{
 inline auto
 operator>>(std::istream &in, log_level_t &l) -> std::istream & {
   // ADS: for parsing cli-specified level
-  std::string level_name;
-  if (!(in >> level_name))
+  std::string tmp;
+  if (!(in >> tmp))
     return in;
-  l = spdlog::level::from_str(level_name);
+  l = spdlog::level::from_str(tmp);
   // ADS: below unrecognized level name
-  if (l == log_level_t::off && level_name != "off")
+  if (l == log_level_t::off && tmp != "off")
     in.setstate(std::ios::failbit);
   return in;
 }
@@ -113,7 +111,7 @@ public:
     return l;
   }
 
-  auto
+  static auto
   set_level(const log_level_t l) {
     spdlog::set_level(l);
   }

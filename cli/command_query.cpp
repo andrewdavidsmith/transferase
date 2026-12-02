@@ -45,43 +45,23 @@ xfr query -s localhost -p 5000 -x index_dir \
     -g hg38 -o output.txt -i intervals.bed -m methylomes.txt
 )";
 
-#include "bins_writer.hpp"
-#include "cli_common.hpp"
-#include "client_config.hpp"
-#include "genome_index.hpp"
-#include "genomic_interval.hpp"
-#include "intervals_writer.hpp"
-#include "level_element.hpp"
-#include "macos_helper.hpp"
-#include "methylome.hpp"
-#include "methylome_interface.hpp"
-#include "output_format_type.hpp"
-#include "query_container.hpp"
-#include "request.hpp"
-#include "request_type_code.hpp"
-#include "utilities.hpp"
-#include "windows_writer.hpp"
-
-#include "CLI11/CLI11.hpp"
-#include "nlohmann/json.hpp"
-
-#include <asio.hpp>
-#include <spdlog/spdlog.h>
-
 #include <algorithm>  // IWYU pragma: keep
-#include <cerrno>     // for errno
+#include <asio.hpp>
+#include <cerrno>  // for errno
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <functional>
 #include <iterator>  // for std::size, for std::cbegin
 #include <map>
 #include <memory>
 #include <print>
 #include <ranges>
 #include <span>
+#include <spdlog/spdlog.h>
 #include <stdexcept>  // for std::runtime_error
 #include <string>
 #include <string_view>
@@ -91,6 +71,26 @@ xfr query -s localhost -p 5000 -x index_dir \
 #include <utility>      // for std::pair
 #include <variant>      // IWYU pragma: keep
 #include <vector>
+
+#include "CLI11/CLI11.hpp"
+#include "bins_writer.hpp"
+#include "cli_common.hpp"
+#include "client_config.hpp"
+#include "genome_index.hpp"
+#include "genomic_interval.hpp"
+#include "intervals_writer.hpp"
+#include "level_element.hpp"
+#include "logger.hpp"
+#include "macos_helper.hpp"
+#include "methylome.hpp"
+#include "methylome_interface.hpp"
+#include "nlohmann/json.hpp"
+#include "output_format_type.hpp"
+#include "query_container.hpp"
+#include "request.hpp"
+#include "request_type_code.hpp"
+#include "utilities.hpp"
+#include "windows_writer.hpp"
 
 namespace xfr = transferase;
 
@@ -404,7 +404,7 @@ get_methylome_names(const std::vector<std::string> &possibly_methylome_names,
 }
 
 auto
-command_query_main(const std::span<char *> args) -> int {
+command_query_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   static constexpr auto command = "query";
   static constexpr auto max_bin_window_step = 1'000'000;
   static const auto usage = std::format("Usage: xfr {} [options]", command);
@@ -412,6 +412,8 @@ command_query_main(const std::span<char *> args) -> int {
     std::format("xfr {}: {}", rstrip(command), rstrip(about));
   static const auto description_msg =
     std::format("{}\n{}", rstrip(description), rstrip(examples));
+
+  auto args = std::span(argv, argc);
 
   xfr::client_config cfg;
 

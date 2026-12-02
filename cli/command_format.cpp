@@ -2,6 +2,8 @@
 
 #include "command_format.hpp"
 
+#include <spdlog/spdlog.h>
+
 static constexpr auto about = R"(
 convert single-CpG methylation levels into methylome format
 )";
@@ -23,22 +25,6 @@ Examples:
 
 xfr format -g hg38 -d output_dir -m SRX012345.xsym.gz
 )";
-
-#include "cli_common.hpp"
-#include "client_config.hpp"
-#include "counts_file_format.hpp"
-
-#include "genome_index.hpp"
-#include "genome_index_data.hpp"
-#include "genome_index_metadata.hpp"
-#include "logger.hpp"
-#include "methylome.hpp"
-#include "methylome_data.hpp"
-#include "methylome_metadata.hpp"
-#include "utilities.hpp"
-#include "zlib_adapter.hpp"
-
-#include "CLI11/CLI11.hpp"
 
 #include <cctype>
 #include <charconv>
@@ -62,6 +48,20 @@ xfr format -g hg38 -d output_dir -m SRX012345.xsym.gz
 #include <utility>
 #include <variant>  // IWYU pragma: keep
 #include <vector>
+
+#include "CLI11/CLI11.hpp"
+#include "cli_common.hpp"
+#include "client_config.hpp"
+#include "counts_file_format.hpp"
+#include "genome_index.hpp"
+#include "genome_index_data.hpp"
+#include "genome_index_metadata.hpp"
+#include "logger.hpp"
+#include "methylome.hpp"
+#include "methylome_data.hpp"
+#include "methylome_metadata.hpp"
+#include "utilities.hpp"
+#include "zlib_adapter.hpp"
 
 enum class counts_file_format_error_code : std::uint8_t {
   // clang-format off
@@ -334,7 +334,7 @@ process_cpg_sites_counts(const std::string &infile, const genome_index &index)
 }  // namespace transferase
 
 auto
-command_format_main(const std::span<char *> args) -> int {
+command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   const auto command_start = std::chrono::high_resolution_clock::now();
   static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "format";
@@ -346,6 +346,8 @@ command_format_main(const std::span<char *> args) -> int {
     std::format("{}\n{}", rstrip(description), rstrip(examples));
 
   namespace xfr = transferase;
+
+  auto args = std::span(argv, argc);
 
   std::string config_dir{};
   std::string index_dir{};

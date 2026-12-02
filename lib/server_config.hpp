@@ -10,8 +10,14 @@
 #include <cstdint>
 #include <string>
 #include <system_error>
-#include <type_traits>  // for std::true_type
-#include <utility>      // for std::to_underlying, std::unreachable
+#include <type_traits>
+#include <utility>
+
+namespace spdlog {
+namespace level {
+enum level_enum : int;
+}  // namespace level
+}  // namespace spdlog
 
 namespace transferase {
 
