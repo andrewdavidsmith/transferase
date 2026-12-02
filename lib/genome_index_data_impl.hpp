@@ -26,8 +26,10 @@
 
 #ifdef UNIT_TEST
 #define STATIC
+#define INLINE
 #else
 #define STATIC static
+#define INLINE inline
 #endif
 
 #include "genome_index_data.hpp"

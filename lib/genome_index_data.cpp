@@ -121,7 +121,7 @@ genome_index_data::write(const std::string &data_file) const noexcept
 // given the chromosome id (from chrom_index) and a set of ranges
 // within the chrom, get the query in the form of identity of CpG
 // sites using std::lower_bound
-[[nodiscard]] STATIC inline auto
+[[nodiscard]] STATIC INLINE auto
 make_query_within_chrom(const genome_index_data::vec &positions,
                         const std::vector<chrom_range_t> &chrom_ranges) noexcept
   -> transferase::query_container {
