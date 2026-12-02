@@ -37,6 +37,7 @@ missingInclude
 *:*asio*
 *:*ssl.hpp
 *:*indicators.hpp
+*:*spdlog*
 # Problem caused by external files
 toomanyconfigs
 # More problems caused by external files -- with too many ifdefs
