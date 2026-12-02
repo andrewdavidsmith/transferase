@@ -17,8 +17,7 @@
 namespace transferase {
 
 logger::logger(const log_level_t min_log_level, const std::string &appname,
-               const std::string &log_file) :
-  log_file{log_file}, min_log_level{min_log_level} {
+               const std::string &log_file) {
   // ADS: full time is: [%Y-%m-%d %H:%M:%S.%e]
   // full original format:
   // std::format("%Y-%m-%d %H:%M:%S {} %n %P %^%l%$ %v", get_hostname());

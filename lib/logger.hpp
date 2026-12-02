@@ -114,9 +114,6 @@ public:
   }
 
 private:
-  std::string log_file;
-  log_level_t min_log_level{};
-
   logger(const log_level_t min_log_level, const std::string &appname,
          const std::string &log_file);
 
