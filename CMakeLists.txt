@@ -46,6 +46,10 @@ include(CheckCXXCompilerFlag)
 
 include(GNUInstallDirs)
 
+# Configure full license with all dependencies
+file(READ data/LICENSE LICENSE_TEXT)
+configure_file(data/LICENSES.inc.in license.h @ONLY)
+
 # Collect any global linker options as needed and then apply them
 # individually to targets
 set(GLOBAL_COMPILE_OPTIONS "")
