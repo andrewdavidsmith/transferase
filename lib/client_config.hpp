@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2025 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #ifndef LIB_CLIENT_CONFIG_HPP_
 #define LIB_CLIENT_CONFIG_HPP_
@@ -28,6 +7,8 @@
 #include "logger.hpp"           // IWYU pragma: keep
 
 #include "nlohmann/json.hpp"  // IWYU pragma: keep
+
+#include <spdlog/spdlog.h>
 
 #include <cstdint>
 #include <format>
@@ -58,7 +39,7 @@ struct client_config {
   std::string select_metadata;
   std::string methylome_dir;
   std::string log_file;
-  log_level_t log_level{};
+  spdlog::level::level_enum log_level{};
 
   // The constructor has an overload that take a directory to look for
   // the system config file since different APIs can't be expected to

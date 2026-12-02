@@ -3,4 +3,6 @@
     { "include": ["@[\"<]zconf.h[\">]", "private", "<zlib.h>", "public"] },
     { "include": ["@<nanobind/.*>", "private", "<nanobind/nanobind.h>", "public"] },
     { "include": ["@[\"<]asio/.*[\">]", "private", "<asio.hpp>", "public"] },
+    { "include": ["@[\"<]spdlog/.*[\">]", "private", "<spdlog/spdlog.h>", "public"] },
+    { "include": ["@[\"<]fmt/.*[\">]", "private", "<spdlog/spdlog.h>", "public"] },
 ]

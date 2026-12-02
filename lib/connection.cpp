@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2025 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "connection.hpp"
 
@@ -30,6 +9,7 @@
 #include "transfer_stats.hpp"
 
 #include <asio.hpp>
+#include <spdlog/spdlog.h>
 
 #include <chrono>
 #include <compare>  // for operator<=
@@ -61,13 +41,13 @@ connection::compute_intervals() -> void {
     handler.intervals_get_levels(req, query, resp_hdr, resp);
 
   if (resp_hdr.status) {
-    lgr.warning("{} Error computing levels: {}", conn_id,
-                resp_hdr.status.message());
+    spdlog::warn("{} Error computing levels: {}", conn_id,
+                 resp_hdr.status.message());
     respond_with_error();
     return;
   }
 
-  lgr.debug("{} Finished computing levels in intervals", conn_id);
+  spdlog::debug("{} Finished computing levels in intervals", conn_id);
   respond_with_header();
 }
 
@@ -79,13 +59,13 @@ connection::compute_bins() -> void {
     handler.bins_get_levels(req, resp_hdr, resp);
 
   if (resp_hdr.status) {
-    lgr.warning("{} Error computing levels: {}", conn_id,
-                resp_hdr.status.message());
+    spdlog::warn("{} Error computing levels: {}", conn_id,
+                 resp_hdr.status.message());
     respond_with_error();
     return;
   }
 
-  lgr.debug("{} Finished computing levels in bins", conn_id);
+  spdlog::debug("{} Finished computing levels in bins", conn_id);
   respond_with_header();
 }
 
@@ -97,13 +77,13 @@ connection::compute_windows() -> void {
     handler.windows_get_levels(req, resp_hdr, resp);
 
   if (resp_hdr.status) {
-    lgr.warning("{} Error computing levels: {}", conn_id,
-                resp_hdr.status.message());
+    spdlog::warn("{} Error computing levels: {}", conn_id,
+                 resp_hdr.status.message());
     respond_with_error();
     return;
   }
 
-  lgr.debug("{} Finished computing levels in windows", conn_id);
+  spdlog::debug("{} Finished computing levels in windows", conn_id);
   respond_with_header();
 }
 
@@ -115,20 +95,20 @@ connection::read_request() -> void {
     socket, asio::buffer(req_buf), asio::transfer_exactly(request_buffer_size),
     [this, self](const auto ec, auto) {
       if (ec) {
-        lgr.warning("{} Failed to read request: {}", conn_id, ec);
+        spdlog::warn("{} Failed to read request: {}", conn_id, ec);
         stop();
         return;
       }
 
       if (const auto parse_err = parse(req_buf, req); parse_err) {
-        lgr.warning("{} Request parse error: {}", conn_id, parse_err);
+        spdlog::warn("{} Request parse error: {}", conn_id, parse_err);
         resp_hdr = only_status(parse_err);
         respond_with_error();
         return;
       }
 
       set_deadline(work_timeout_sec);  // handle_request might need time
-      lgr.debug("{} Received request: {}", conn_id, req.summary());
+      spdlog::debug("{} Received request: {}", conn_id, req.summary());
       handler.handle_request(req, resp_hdr);
       if (resp_hdr.error()) {
         respond_with_error();
@@ -160,22 +140,23 @@ connection::read_query() -> void {
     [this, self](const auto ec, const auto n_bytes) {
       query_stats.update(n_bytes);
       if (ec) {
-        lgr.warning("{} Error reading query: {}", conn_id, ec);
+        spdlog::warn("{} Error reading query: {}", conn_id, ec);
         resp_hdr = only_status(request_error_code::error_reading_query);
         respond_with_error();
         return;
       }
       set_deadline(work_timeout_sec);
-      lgr.debug("{} Finished reading query ({})", conn_id, query_stats.str());
+      spdlog::debug("{} Finished reading query ({})", conn_id,
+                    query_stats.str());
       compute_intervals();
     });
 }
 
 auto
 connection::respond_with_error() -> void {
-  lgr.warning("{} Responding with error: {}", conn_id, resp_hdr.summary());
+  spdlog::warn("{} Responding with error: {}", conn_id, resp_hdr.summary());
   if (const auto comp_err = compose(resp_hdr_buf, resp_hdr); comp_err) {
-    lgr.error("{} Error responding: {}", conn_id, comp_err);
+    spdlog::error("{} Error responding: {}", conn_id, comp_err);
     stop();
     return;
   }
@@ -186,7 +167,7 @@ connection::respond_with_error() -> void {
   asio::async_write(socket, asio::buffer(resp_hdr_buf),
     [this, self](const auto ec, auto) {
       if (ec)
-        lgr.error("{} Error responding: {}", conn_id, ec);
+        spdlog::error("{} Error responding: {}", conn_id, ec);
       stop();
     });
   // clang-format on
@@ -194,9 +175,9 @@ connection::respond_with_error() -> void {
 
 auto
 connection::respond_with_header() -> void {
-  lgr.debug("{} Responding with header: {}", conn_id, resp_hdr.summary());
+  spdlog::debug("{} Responding with header: {}", conn_id, resp_hdr.summary());
   if (const auto ec = compose(resp_hdr_buf, resp_hdr); ec) {
-    lgr.error("{} Error composing response header: {}", conn_id, ec);
+    spdlog::error("{} Error composing response header: {}", conn_id, ec);
     stop();
     return;
   }
@@ -207,7 +188,7 @@ connection::respond_with_header() -> void {
   asio::async_write(socket, asio::buffer(resp_hdr_buf),
     [this, self](const auto ec, auto) {
       if (ec) {
-        lgr.warning("{} Error sending header: {}", conn_id, ec);
+        spdlog::warn("{} Error sending header: {}", conn_id, ec);
         stop();
         return;
       }
@@ -233,9 +214,9 @@ connection::respond_with_levels() -> void {
     [this, self](const auto ec, const auto n_bytes) {
       reply_stats.update(n_bytes);
       if (ec)
-        lgr.warning("{} Error sending levels: {}", conn_id, ec);
+        spdlog::warn("{} Error sending levels: {}", conn_id, ec);
       else
-        lgr.info("{} Response complete ({})", conn_id, reply_stats.str());
+        spdlog::info("{} Response complete ({})", conn_id, reply_stats.str());
       stop();
     });
 }
@@ -259,17 +240,17 @@ connection::watchdog() -> void {
 auto
 connection::stop() -> void {
   if (timeout_happened)
-    lgr.warning("{} Timeout happened", conn_id);
+    spdlog::warn("{} Timeout happened", conn_id);
 
-  lgr.debug("{} Initiating connection shutdown", conn_id);
+  spdlog::debug("{} Initiating connection shutdown", conn_id);
   std::error_code ec;
   (void)socket.shutdown(asio::ip::tcp::socket::shutdown_both, ec);
   if (ec)
-    lgr.warning("{} Shutdown error: {}", conn_id, ec);
+    spdlog::warn("{} Shutdown error: {}", conn_id, ec);
 
   (void)socket.close(ec);
   if (ec)
-    lgr.warning("{} Socket close error: {}", conn_id, ec);
+    spdlog::warn("{} Socket close error: {}", conn_id, ec);
 
   watchdog_timer.cancel();
 }

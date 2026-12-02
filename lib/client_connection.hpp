@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2025 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #ifndef LIB_CLIENT_CONNECTION_HPP_
 #define LIB_CLIENT_CONNECTION_HPP_
@@ -34,8 +13,9 @@
 #include "server_error_code.hpp"
 #include "transfer_stats.hpp"
 
-#include <asio.hpp>
+#include <spdlog/spdlog.h>
 
+#include <asio.hpp>
 #include <config.h>
 
 #include <chrono>
@@ -57,7 +37,7 @@ public:
   client_connection(const std::string &hostname, const std::string &port,
                     const request &req) :
     resolver(ioc), socket(ioc), watchdog_timer{socket.get_executor()},
-    hostname{hostname}, port{port}, req{req}, lgr{logger::instance()} {}
+    hostname{hostname}, port{port}, req{req} {}
 
   // clang-format off
   client_connection(const client_connection &) = delete;
@@ -104,22 +84,23 @@ public:
 
   auto
   handle_write_failure(const std::error_code ec) -> void {
-    lgr.debug("Error writing request: {}", ec.message());
+    spdlog::debug("Error writing request: {}", ec.message());
     reset_deadline();
     asio::async_read(
       socket, asio::buffer(resp_hdr_buf), asio::transfer_exactly(resp_hdr_sz),
       [this](const auto ec, auto) {
         if (ec) {
-          lgr.debug("Error reading response header: {}", ec.message());
+          spdlog::debug("Error reading response header: {}", ec.message());
           stop(ec);
           return;
         }
         if (const auto parse_err = parse(resp_hdr_buf, resp_hdr); parse_err) {
-          lgr.debug("Error parsing response header: {}", parse_err.message());
+          spdlog::debug("Error parsing response header: {}",
+                        parse_err.message());
           stop(parse_err);
           return;
         }
-        lgr.debug("Failure explanation: {}", resp_hdr.summary());
+        spdlog::debug("Failure explanation: {}", resp_hdr.summary());
         stop(resp_hdr.status);
       });
   }
@@ -131,7 +112,7 @@ public:
       socket, asio::buffer(resp_hdr_buf), asio::transfer_exactly(resp_hdr_sz),
       [this](const auto ec, auto) {
         if (ec) {
-          lgr.debug("Error reading response header: {}", ec.message());
+          spdlog::debug("Error reading response header: {}", ec.message());
           stop(ec);
           return;
         }
@@ -154,9 +135,9 @@ public:
       [this](const auto ec, const auto n_bytes) {
         reply_stats.update(n_bytes);
         reset_deadline();
-        lgr.debug("Response transfer stats: {}", reply_stats.str());
+        spdlog::debug("Response transfer stats: {}", reply_stats.str());
         if (ec)
-          lgr.error("Error reading levels: {}", ec.message());
+          spdlog::error("Error reading levels: {}", ec.message());
         stop(ec);
       });
   }
@@ -165,7 +146,7 @@ private:
   auto
   compose_request() -> void {
     if (const auto comp_err = compose(req_buf, req); comp_err) {
-      lgr.debug("Error forming request: {}", comp_err.message());
+      spdlog::debug("Error forming request: {}", comp_err.message());
       status = comp_err;
       return;
     }
@@ -181,7 +162,7 @@ private:
     resolver.async_resolve(
       hostname, port, flags, [this](const auto &ec, const auto &res) {
         if (ec) {
-          lgr.debug("Error resolving server address: {}", ec.message());
+          spdlog::debug("Error resolving server address: {}", ec.message());
           stop(ec);
           return;
         }
@@ -192,16 +173,16 @@ private:
   auto
   connect(const tcp::resolver::results_type &resolved) -> void {
     const auto &ip_addr = std::cbegin(resolved)->endpoint().address();
-    lgr.debug("Resolved server address: {}", ip_addr.to_string());
+    spdlog::debug("Resolved server address: {}", ip_addr.to_string());
 
     reset_deadline();
     asio::async_connect(socket, resolved, [this](const auto ec, auto) {
       if (ec) {
-        lgr.debug("Error connecting: {}", ec.message());
+        spdlog::debug("Error connecting: {}", ec.message());
         stop(ec);
         return;
       }
-      lgr.debug("Established connection with server");
+      spdlog::debug("Established connection with server");
       static_cast<derived *>(this)->write_request_header();
     });
     watchdog();  // start now: first connect to transferase server
@@ -210,14 +191,14 @@ private:
   auto
   parse_response_header() -> void {
     if (const auto parse_err = parse(resp_hdr_buf, resp_hdr); parse_err) {
-      lgr.debug("Error parsing response header: {}", parse_err.message());
+      spdlog::debug("Error parsing response header: {}", parse_err.message());
       stop(parse_err);
       return;
     }
-    lgr.debug("Response header: {}", resp_hdr.summary());
+    spdlog::debug("Response header: {}", resp_hdr.summary());
     if (resp_hdr.xfr_version != VERSION)
-      lgr.warning("Version mismatch (server={}, client={})",
-                  resp_hdr.xfr_version, VERSION);
+      spdlog::warn("Version mismatch (server={}, client={})",
+                   resp_hdr.xfr_version, VERSION);
     if (resp_hdr.status) {
       stop(resp_hdr.status);
       return;
@@ -284,9 +265,6 @@ private:
   level_container<level_t> resp_container{};
   std::error_code status{};
   transfer_stats reply_stats;
-
-public:
-  logger &lgr;
 };  // class client_connection
 
 template <typename level_t>
@@ -324,7 +302,7 @@ private:
       [this](const auto ec, const auto n_bytes) {
         query_stats.update(n_bytes);
         base_t::reset_deadline();
-        base_t::lgr.debug("Sent query: {}", query_stats.str());
+        spdlog::debug("Sent query: {}", query_stats.str());
         if (ec)
           base_t::handle_write_failure(ec);
         else

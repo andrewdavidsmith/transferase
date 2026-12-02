@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2026 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "command_query.hpp"
 
@@ -73,7 +52,6 @@ xfr query -s localhost -p 5000 -x index_dir \
 #include "genomic_interval.hpp"
 #include "intervals_writer.hpp"
 #include "level_element.hpp"
-#include "logger.hpp"
 #include "macos_helper.hpp"
 #include "methylome.hpp"
 #include "methylome_interface.hpp"
@@ -88,6 +66,7 @@ xfr query -s localhost -p 5000 -x index_dir \
 #include "nlohmann/json.hpp"
 
 #include <asio.hpp>
+#include <spdlog/spdlog.h>
 
 #include <algorithm>  // IWYU pragma: keep
 #include <cerrno>     // for errno
@@ -157,24 +136,25 @@ read_methylomes_file(const std::string &filename, std::error_code &ec)
 read_intervals(const xfr::genome_index &index,
                const std::string &intervals_file, std::error_code &error)
   -> std::vector<xfr::genomic_interval> {
-  auto &lgr = xfr::logger::instance();
   auto intervals = xfr::genomic_interval::read(index, intervals_file, error);
   if (error) {
-    lgr.error("Failed to read intervals file {}: {}", intervals_file, error);
+    spdlog::error("Failed to read intervals file {}: {}", intervals_file,
+                  error);
     return {};
   }
   if (!xfr::genomic_interval::are_sorted(intervals)) {
-    lgr.error("Intervals not sorted: {}", intervals_file);
+    spdlog::error("Intervals not sorted: {}", intervals_file);
     error = std::make_error_code(std::errc::invalid_argument);
     return {};
   }
   if (!xfr::genomic_interval::are_valid(intervals)) {
-    lgr.error("Intervals not valid: {} (negative size found)", intervals_file);
+    spdlog::error("Intervals not valid: {} (negative size found)",
+                  intervals_file);
     error = std::make_error_code(std::errc::invalid_argument);
     return {};
   }
-  lgr.debug("Number of intervals in {}: {}", intervals_file,
-            std::size(intervals));
+  spdlog::debug("Number of intervals in {}: {}", intervals_file,
+                std::size(intervals));
   return intervals;
 }
 
@@ -189,7 +169,6 @@ query_intervals(const std::string &intervals_file,
   if constexpr (std::is_same_v<level_element, xfr::level_element_covered_t>)
     request_type = xfr::request_type_code::intervals_covered;
 
-  auto &lgr = xfr::logger::instance();
   // Read query intervals and validate them
   std::error_code error;
   const auto intervals = read_intervals(index, intervals_file, error);
@@ -200,8 +179,8 @@ query_intervals(const std::string &intervals_file,
   const auto format_query_start{std::chrono::high_resolution_clock::now()};
   auto query = index.make_query(intervals);
   const auto format_query_stop{std::chrono::high_resolution_clock::now()};
-  lgr.debug("Elapsed time to prepare query: {:.3}s",
-            duration(format_query_start, format_query_stop));
+  spdlog::debug("Elapsed time to prepare query: {:.3}s",
+                duration(format_query_start, format_query_stop));
 
   const auto req = xfr::request{request_type, index.get_hash(),
                                 std::size(intervals), methylome_names};
@@ -210,12 +189,12 @@ query_intervals(const std::string &intervals_file,
 
   const auto results = interface.get_levels<level_element>(req, query, error);
   if (error) {
-    lgr.debug("Error obtaining levels: {}", error);
+    spdlog::debug("Error obtaining levels: {}", error);
     return error;
   }
   const auto query_stop{std::chrono::high_resolution_clock::now()};
-  lgr.debug("Elapsed time for query: {:.3}s",
-            duration(query_start, query_stop));
+  spdlog::debug("Elapsed time for query: {:.3}s",
+                duration(query_start, query_stop));
 
   const auto n_cpgs =
     outopts.write_n_cpgs ? query.get_n_cpgs() : std::vector<std::uint32_t>{};
@@ -235,11 +214,12 @@ query_intervals(const std::string &intervals_file,
   const auto out_start{std::chrono::high_resolution_clock::now()};
   error = outmgr.write_output(results);
   if (error) {
-    lgr.error("Error writing output: {}", error);
+    spdlog::error("Error writing output: {}", error);
     return error;
   }
   const auto out_stop{std::chrono::high_resolution_clock::now()};
-  lgr.debug("Elapsed time for output: {:.3}s", duration(out_start, out_stop));
+  spdlog::debug("Elapsed time for output: {:.3}s",
+                duration(out_start, out_stop));
 
   return std::error_code{};
 }
@@ -257,7 +237,6 @@ query_bins(const std::uint32_t bin_size, const output_options &outopts,
   if constexpr (std::is_same_v<level_element, xfr::level_element_covered_t>)
     request_type = xfr::request_type_code::bins_covered;
 
-  auto &lgr = xfr::logger::instance();
   // Read query intervals and validate them
   const auto req =
     xfr::request{request_type, index.get_hash(), bin_size, methylome_names};
@@ -265,12 +244,12 @@ query_bins(const std::uint32_t bin_size, const output_options &outopts,
   const auto query_start{std::chrono::high_resolution_clock::now()};
   const auto results = interface.get_levels<level_element>(req, index, error);
   if (error) {
-    lgr.debug("Error obtaining levels: {}", error);
+    spdlog::debug("Error obtaining levels: {}", error);
     return error;
   }
   const auto query_stop{std::chrono::high_resolution_clock::now()};
-  lgr.debug("Elapsed time for query: {:.3}s",
-            duration(query_start, query_stop));
+  spdlog::debug("Elapsed time for query: {:.3}s",
+                duration(query_start, query_stop));
 
   const auto n_cpgs = outopts.write_n_cpgs ? index.get_n_cpgs(bin_size)
                                            : std::vector<std::uint32_t>{};
@@ -290,11 +269,12 @@ query_bins(const std::uint32_t bin_size, const output_options &outopts,
   const auto out_start{std::chrono::high_resolution_clock::now()};
   error = outmgr.write_output(results);
   if (error) {
-    lgr.error("Error writing output: {}", error);
+    spdlog::error("Error writing output: {}", error);
     return error;
   }
   const auto out_stop{std::chrono::high_resolution_clock::now()};
-  lgr.debug("Elapsed time for output: {:.3}s", duration(out_start, out_stop));
+  spdlog::debug("Elapsed time for output: {:.3}s",
+                duration(out_start, out_stop));
 
   return std::error_code{};
 }
@@ -312,7 +292,6 @@ query_windows(const std::uint32_t window_size, const std::uint32_t window_step,
   if constexpr (std::is_same_v<level_element, xfr::level_element_covered_t>)
     request_type = xfr::request_type_code::windows_covered;
 
-  auto &lgr = xfr::logger::instance();
   // Read query intervals and validate them
 
   const auto aux_val =
@@ -323,12 +302,12 @@ query_windows(const std::uint32_t window_size, const std::uint32_t window_step,
   const auto query_start{std::chrono::high_resolution_clock::now()};
   const auto results = interface.get_levels<level_element>(req, index, error);
   if (error) {
-    lgr.debug("Error obtaining levels: {}", error);
+    spdlog::debug("Error obtaining levels: {}", error);
     return error;
   }
   const auto query_stop{std::chrono::high_resolution_clock::now()};
-  lgr.debug("Elapsed time for query: {:.3}s",
-            duration(query_start, query_stop));
+  spdlog::debug("Elapsed time for query: {:.3}s",
+                duration(query_start, query_stop));
 
   const auto n_cpgs = outopts.write_n_cpgs
                         ? index.get_n_cpgs(window_size, window_step)
@@ -350,11 +329,12 @@ query_windows(const std::uint32_t window_size, const std::uint32_t window_step,
   const auto out_start{std::chrono::high_resolution_clock::now()};
   error = outmgr.write_output(results);
   if (error) {
-    lgr.error("Error writing output: {}", error);
+    spdlog::error("Error writing output: {}", error);
     return error;
   }
   const auto out_stop{std::chrono::high_resolution_clock::now()};
-  lgr.debug("Elapsed time for output: {:.3}s", duration(out_start, out_stop));
+  spdlog::debug("Elapsed time for output: {:.3}s",
+                duration(out_start, out_stop));
 
   return std::error_code{};
 }
@@ -449,9 +429,6 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
 
   bool local_mode{};
 
-  bool verbose{};
-  bool quiet{};
-
   // options related to output
   output_options outopts{};
   bool outfmt_scores{};
@@ -502,11 +479,10 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
     ->excludes(bin_size_opt)
     ->needs(window_size_opt)
     ->check(CLI::Range(1, max_bin_window_step));
-  // ADS: Genome will feel a bit redundant to users. Moving forward, if a
-  // query consists of intervals and a methylome, if those are inconsistent
-  // (e.g., specifying 'chr22' and asking for a mouse methylome), the "tie
-  // breaker" of having the user specify the genome will allow for more
-  // informative error reporting.
+  // ADS: Genome will feel a bit redundant to users. Moving forward, if a query
+  // consists of intervals and a methylome, if those are inconsistent (e.g.,
+  // specifying 'chr22' and asking for a mouse methylome), the "tie breaker" of
+  // having the user specify the genome will allow better error reporting.
   app.add_option("-g,--genome", genome_name, "name of the reference genome")
     ->required();
   app.add_option("-m,--methylomes", methylome_names,
@@ -561,10 +537,11 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
     ->needs(scores_opt)
     ->option_text("INT");
   const auto verbose_opt =
-    app.add_flag("-v,--verbose", verbose,
+    app.add_flag("-v,--verbose", [&](auto) { cfg.log_level = log_level_t::debug; },
                  "report debug information while running")
     ->option_text(" ");
-  app.add_flag("-q,--quiet", quiet, "only report errors while running")
+  app.add_flag("-q,--quiet", [&](auto) { cfg.log_level = log_level_t::err; },
+               "only report errors while running")
     ->excludes(verbose_opt)
     ->option_text(" ");
   // clang-format on
@@ -575,20 +552,12 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
   }
   CLI11_PARSE(app, argc, argv);
 
+  xfr::logger::instance(cfg.log_level, command);
+
   // if windows are requested, but not step size given, set it to half the
   // window size
   if (window_size > 0 && window_step == 0)
     window_step = window_size / 2;
-
-  // set the log level based on user options
-  cfg.log_level = [&] {
-    if (verbose)
-      return xfr::log_level_t::debug;
-    else if (quiet)
-      return xfr::log_level_t::error;
-    else
-      return xfr::log_level_t::info;
-  }();
 
   // set the output format based on combination of user options
   outopts.outfmt = [&] {
@@ -610,37 +579,30 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
     }
   }();
 
-  // make any assigned paths absolute so that subsequent composition
-  // with any config_dir will not overwrite any relative path
-  // specified on the command line.
+  // make any assigned paths absolute so that subsequent composition with any
+  // config_dir will not overwrite any relative path specified on the command
+  // line.
   cfg.make_paths_absolute();
 
-  // Attempting to load values from config file in cfg.config_dir but
-  // deferring error reporting as all values might have been specified
-  // on the command line. If the user didn't specify a config dir,
-  // this will try to parse from the default.
+  // Attempting to load values from config file in cfg.config_dir but deferring
+  // error reporting as all values might have been specified on the command
+  // line. If the user didn't specify a config dir, this will try to parse from
+  // the default.
   std::error_code read_config_file_error;
   cfg.read_config_file_no_overwrite(read_config_file_error);
-
-  auto &lgr =
-    xfr::logger::instance(xfr::shared_from_cout(), command, cfg.log_level);
-  if (!lgr) {
-    std::println("Failure initializing logging: {}.", lgr.get_status());
-    return EXIT_FAILURE;
-  }
 
   // validate that required data is provided somehow and report the problem
   // otherwise
   if (local_mode && cfg.methylome_dir.empty()) {
     const auto msg = "Local mode but methylome dir not specified.";
     if (read_config_file_error)
-      lgr.error("{} Failed to read config: {} ({})", msg, cfg.config_dir,
-                read_config_file_error);
+      spdlog::error("{} Failed to read config: {} ({})", msg, cfg.config_dir,
+                    read_config_file_error);
     else if (default_config_dir_error)
-      lgr.error("{} Failed to read default config ({})", msg,
-                default_config_dir_error);
+      spdlog::error("{} Failed to read default config ({})", msg,
+                    default_config_dir_error);
     else
-      lgr.error("{} Not found in: {}", msg, cfg.config_dir);
+      spdlog::error("{} Not found in: {}", msg, cfg.config_dir);
     return EXIT_FAILURE;
   }
 
@@ -648,30 +610,31 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
     const auto msg = std::format(R"(Remote mode but hostname={} and port={}.)",
                                  cfg.hostname, cfg.port);
     if (read_config_file_error)
-      lgr.error("{} Failed to read config: {} ({})", msg, cfg.config_dir,
-                read_config_file_error);
+      spdlog::error("{} Failed to read config: {} ({})", msg, cfg.config_dir,
+                    read_config_file_error);
     else if (default_config_dir_error)
-      lgr.error("{} Failed to parse default config: {}", msg,
-                default_config_dir_error);
+      spdlog::error("{} Failed to parse default config: {}", msg,
+                    default_config_dir_error);
     else
-      lgr.error("{} Not found in config: {}", msg, cfg.config_dir);
+      spdlog::error("{} Not found in config: {}", msg, cfg.config_dir);
     return EXIT_FAILURE;
   }
 
   if (cfg.index_dir.empty()) {
     const auto msg = "Index dir not specified";
     if (read_config_file_error)
-      lgr.error("{} failed to parse config: {} ({})", msg, cfg.config_dir,
-                read_config_file_error);
+      spdlog::error("{} failed to parse config: {} ({})", msg, cfg.config_dir,
+                    read_config_file_error);
     else if (default_config_dir_error)
-      lgr.error("{} failed to parse config: ", msg, default_config_dir_error);
+      spdlog::error("{} failed to parse config: ", msg,
+                    default_config_dir_error);
     else
-      lgr.error("{} not found in config: ", msg, cfg.config_dir);
+      spdlog::error("{} not found in config: ", msg, cfg.config_dir);
     return EXIT_FAILURE;
   }
 
   if (bin_size == 0 && window_size == 0 && intervals_file.empty()) {
-    lgr.error("specify one of bins-size, window-size or intervals-file");
+    spdlog::error("specify one of bins-size, window-size or intervals-file");
     return EXIT_FAILURE;
   }
 
@@ -679,11 +642,11 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
   const auto index =
     xfr::genome_index::read(cfg.get_index_dir(), genome_name, error);
   if (error) {
-    lgr.error(
+    spdlog::error(
       "Failed to load index for genome {} [index directory: {}][error: {}]",
       genome_name, cfg.get_index_dir(), error);
-    lgr.error("Please verify that {} is correct and has been configured",
-              genome_name);
+    spdlog::error("Please verify that {} is correct and has been configured",
+                  genome_name);
     return EXIT_FAILURE;
   }
 
@@ -698,18 +661,18 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
   const auto [methylomes, alt_names] =
     get_methylome_names(methylome_names, error);
   if (error) {
-    lgr.error("Error identifying methylomes from {}: {}",
-              format_methylome_names_brief(methylome_names), error);
+    spdlog::error("Error identifying methylomes from {}: {}",
+                  format_methylome_names_brief(methylome_names), error);
     return EXIT_FAILURE;
   }
 
-  xfr::log_args<xfr::log_level_t::debug>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Config dir", cfg.config_dir},
     {"Server", cfg.hostname},
     {"Port", cfg.port},
     {"Methylome dir", cfg.methylome_dir},
     {"Index dir", cfg.index_dir},
-    {"Log level", std::format("{}", cfg.log_level)},
+    {"Log level", std::string(to_short_c_str(cfg.log_level))},
     {"Bin size", std::format("{}", bin_size)},
     {"Window size", std::format("{}", window_size)},
     {"Window step", std::format("{}", window_step)},
@@ -729,11 +692,11 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
   const auto invalid_name =
     std::ranges::find_if_not(methylomes, &xfr::methylome::is_valid_name);
   if (invalid_name != std::cend(methylomes)) {
-    lgr.error("Invalid methylome name \"{}\"", *invalid_name);
+    spdlog::error("Invalid methylome name \"{}\"", *invalid_name);
     return EXIT_FAILURE;
   }
 
-  lgr.info("Initiating");
+  spdlog::info("Initiating");
 
   const auto rq = [&] {
     typedef xfr::request_type_code rc;
@@ -773,10 +736,10 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT
 
   // ADS: (below) error code '0' is printed as "Undefined error" on macOS
   if (error) {
-    lgr.error("Failed to complete query: {}", error);
+    spdlog::error("Failed to complete query: {}", error);
     return EXIT_FAILURE;
   }
-  lgr.info("Completed query");
+  spdlog::info("Completed query");
 
   return EXIT_SUCCESS;
 }

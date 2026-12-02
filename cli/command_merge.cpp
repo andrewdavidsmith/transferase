@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2026 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "command_merge.hpp"
 
@@ -44,7 +23,6 @@ xfr merge -o merged.m16 -i SRX0123*.m16
 )";
 
 #include "cli_common.hpp"
-#include "format_error_code.hpp"  // IWYU pragma: keep
 #include "logger.hpp"
 #include "methylome.hpp"
 #include "utilities.hpp"
@@ -69,7 +47,7 @@ xfr merge -o merged.m16 -i SRX0123*.m16
 
 auto
 command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
-  static constexpr auto log_level_default = transferase::log_level_t::info;
+  static constexpr auto log_level_default = log_level_t::info;
   static constexpr auto command = "merge";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -80,7 +58,7 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
 
   namespace xfr = transferase;
 
-  xfr::log_level_t log_level{};
+  log_level_t log_level{};
   std::string methylome_dir{};
   std::string methylome_outdir{};
   std::string merged_name{};
@@ -115,18 +93,12 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-
   CLI11_PARSE(app, argc, argv);
 
-  auto &lgr =
-    xfr::logger::instance(xfr::shared_from_cout(), command, log_level);
-  if (!lgr) {
-    std::println("Failure initializing logging: {}.", lgr.get_status());
-    return EXIT_FAILURE;
-  }
+  xfr::logger::instance(log_level, command);
 
   const auto n_methylomes = std::size(methylome_names);
-  xfr::log_args<xfr::log_level_t::info>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Output directory", methylome_outdir},
     {"Merged methylome name", merged_name},
     {"Methylome directory", methylome_dir},
@@ -140,7 +112,7 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     filenames_to_log.emplace_back(std::format("Methylome{}", i), filename);
     ++i;
   }
-  xfr::log_args<xfr::log_level_t::debug>(filenames_to_log);
+  xfr::log_args(filenames_to_log);
 
   std::error_code error;
   double read_time{};
@@ -154,8 +126,8 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   auto read_stop = std::chrono::high_resolution_clock::now();
   read_time += duration(read_start, read_stop);
   if (error) {
-    lgr.error("Error reading methylome {} {}: {}", methylome_dir,
-              last_methylome, error);
+    spdlog::error("Error reading methylome {} {}: {}", methylome_dir,
+                  last_methylome, error);
     return EXIT_FAILURE;
   }
 
@@ -171,12 +143,13 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     read_stop = std::chrono::high_resolution_clock::now();
     read_time += duration(read_start, read_stop);
     if (error) {
-      lgr.error("Error reading methylome {}: {}", methylome_dir, name, error);
+      spdlog::error("Error reading methylome {}: {}", methylome_dir, name,
+                    error);
       return EXIT_FAILURE;
     }
     const auto is_consistent = meth.is_consistent(tmp_meth);
     if (!is_consistent) {
-      lgr.error("Inconsistent metadata: {} {}", last_methylome, name);
+      spdlog::error("Inconsistent metadata: {} {}", last_methylome, name);
       return EXIT_FAILURE;
     }
     const auto merge_start = std::chrono::high_resolution_clock::now();
@@ -187,7 +160,7 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
 
   error = meth.update_metadata();
   if (error) {
-    lgr.error("Error updating metadata: {}", error);
+    spdlog::error("Error updating metadata: {}", error);
     return EXIT_FAILURE;
   }
 
@@ -195,8 +168,8 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   meth.write(methylome_outdir, merged_name, error);
   const auto write_stop = std::chrono::high_resolution_clock::now();
   if (error) {
-    lgr.error("Error writing methylome {} {}: {}", methylome_outdir,
-              merged_name, error);
+    spdlog::error("Error writing methylome {} {}: {}", methylome_outdir,
+                  merged_name, error);
     return EXIT_FAILURE;
   }
   const auto write_time = duration(write_start, write_stop);
@@ -208,7 +181,7 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     {"write time", std::format("{:.3}s", write_time)},
     // clang-format on
   };
-  xfr::log_args<xfr::log_level_t::debug>(timing_to_log);
+  xfr::log_args(timing_to_log);
 
   return EXIT_SUCCESS;
 }

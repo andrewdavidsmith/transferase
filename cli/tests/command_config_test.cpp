@@ -41,7 +41,6 @@ TEST(command_config_test, run_success) {
     "-c",
     config_dir,
     "-v",
-    "critical",
     "-s",
     "example.com",
     "-p",

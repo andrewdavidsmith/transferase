@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2026 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "command_check.hpp"
 
@@ -73,7 +52,7 @@ xfr check -x index_dir -d methylome_dir
 
 auto
 command_check_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
-  static constexpr auto log_level_default = transferase::log_level_t::info;
+  static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "check";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -88,7 +67,7 @@ command_check_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   std::string genome_name_arg{};
   std::vector<std::string> methylome_names;
   std::string methylome_dir{};
-  xfr::log_level_t log_level{log_level_default};
+  spdlog::level::level_enum log_level{log_level_default};
 
   CLI::App app{about_msg};
   argv = app.ensure_utf8(argv);
@@ -125,21 +104,14 @@ command_check_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
 
   CLI11_PARSE(app, argc, argv);
 
-  auto &lgr =
-    xfr::logger::instance(xfr::shared_from_cout(), command, log_level);
-  if (!lgr) {
-    const auto status = lgr.get_status();
-    std::println("Failure initializing logging: {}.", status.message());
-    return EXIT_FAILURE;
-  }
+  xfr::logger::instance(log_level, command);
 
   std::error_code error;
-
   if (methylome_names.empty()) {
     methylome_names = xfr::methylome::list(methylome_dir, error);
     if (error) {
-      lgr.error("Error reading methylome directory {}: {}", methylome_dir,
-                error);
+      spdlog::error("Error reading methylome directory {}: {}", methylome_dir,
+                    error);
       return EXIT_FAILURE;
     }
   }
@@ -148,15 +120,15 @@ command_check_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   if (genome_name_arg.empty()) {
     genome_names = xfr::genome_index::list(index_dir, error);
     if (error) {
-      lgr.error("Error reading genome index directory {}: {}", index_dir,
-                error);
+      spdlog::error("Error reading genome index directory {}: {}", index_dir,
+                    error);
       return EXIT_FAILURE;
     }
   }
   else
     genome_names = {genome_name_arg};
 
-  xfr::log_args<xfr::log_level_t::info>(std::vector{
+  xfr::log_args(std::vector{
     std::tuple{"Index directory", index_dir},
     {"Genomes", join_with(genome_names, ',')},
     {"Methylome directory", methylome_dir},
@@ -165,7 +137,7 @@ command_check_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
 
   xfr::genome_index_set indexes(index_dir);
   if (error) {
-    lgr.error("Failed to initialize genome index set: {}", error);
+    spdlog::error("Failed to initialize genome index set: {}", error);
     return EXIT_FAILURE;
   }
 
@@ -173,18 +145,18 @@ command_check_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   for (const auto &genome_name : genome_names) {
     const auto index = indexes.get_genome_index(genome_name, error);
     if (error) {
-      lgr.error("Failed to read genome index {}: {}", genome_name, error);
+      spdlog::error("Failed to read genome index {}: {}", genome_name, error);
       return EXIT_FAILURE;
     }
     const auto genome_index_consistency = index->is_consistent();
-    lgr.info("Index data and metadata consistent for {}: {}", genome_name,
-             genome_index_consistency);
+    spdlog::info("Index data and metadata consistent for {}: {}", genome_name,
+                 genome_index_consistency);
     all_genomes_consitent = all_genomes_consitent && genome_index_consistency;
   }
 
   xfr::methylome_set methylomes(methylome_dir);
   if (error) {
-    lgr.error("Failed to initialize methylome set: {}", error);
+    spdlog::error("Failed to initialize methylome set: {}", error);
     return EXIT_FAILURE;
   }
 
@@ -193,14 +165,14 @@ command_check_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   for (const auto &methylome_name : methylome_names) {
     const auto methylome = methylomes.get_methylome(methylome_name, error);
     if (error) {
-      lgr.error("Failed to read methylome {}: {}", methylome_name, error);
+      spdlog::error("Failed to read methylome {}: {}", methylome_name, error);
       return EXIT_FAILURE;
     }
     const auto methylome_consistency = methylome->is_consistent();
-    lgr.info("Methylome data and metadata consistent for {}: {}",
-             methylome_name, methylome_consistency);
-    lgr.info("Methylome methylation levels: {}",
-             methylome->global_levels_covered());
+    spdlog::info("Methylome data and metadata consistent for {}: {}",
+                 methylome_name, methylome_consistency);
+    spdlog::info("Methylome methylation levels: {}",
+                 methylome->global_levels_covered());
 
     all_methylomes_consitent =
       all_methylomes_consitent && methylome_consistency;
@@ -208,22 +180,23 @@ command_check_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     const auto genome_name = methylome->get_genome_name();
     const auto index = indexes.get_genome_index(genome_name, error);
     if (error) {
-      lgr.error("Failed to get genome index {} required by methylome {}: {}",
-                genome_name, methylome_name, error);
+      spdlog::error(
+        "Failed to get genome index {} required by methylome {}: {}",
+        genome_name, methylome_name, error);
       return EXIT_FAILURE;
     }
 
     const auto metadata_consistency =
       metadata_is_consistent(*methylome, *index);
-    lgr.info("Methylome and index metadata consistent: {}",
-             metadata_consistency);
+    spdlog::info("Methylome and index metadata consistent: {}",
+                 metadata_consistency);
     all_methylomes_metadata_consitent =
       all_methylomes_metadata_consitent && metadata_consistency;
   }
 
-  lgr.info("all methylomes consistent: {}", all_methylomes_consitent);
-  lgr.info("all methylome metadata consistent: {}",
-           all_methylomes_metadata_consitent);
+  spdlog::info("all methylomes consistent: {}", all_methylomes_consitent);
+  spdlog::info("all methylome metadata consistent: {}",
+               all_methylomes_metadata_consitent);
 
   const auto ret_val = all_genomes_consitent && all_methylomes_consitent &&
                        all_methylomes_metadata_consitent;

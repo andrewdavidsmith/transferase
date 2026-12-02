@@ -51,6 +51,11 @@ include(GNUInstallDirs)
 set(GLOBAL_COMPILE_OPTIONS "")
 set(GLOBAL_LINKER_OPTIONS "")
 
+# ADS: The SPDLOG_USE_STD_FORMAT ensures that types are formatted using
+# std::format which is slower and likely should be replaced but more convinient
+# for now
+add_compile_definitions(SPDLOG_USE_STD_FORMAT)
+
 include(cmake/options.cmake)
 
 # This is happening for all builds, even though it doesn't totally make sense.
