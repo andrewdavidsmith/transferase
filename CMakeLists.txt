@@ -1,24 +1,4 @@
-# MIT License
-#
-# Copyright (c) 2024-2025 Andrew Smith
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 # to find the version of cmake do
 # $ cmake --version
@@ -55,9 +35,8 @@ configure_file(data/LICENSES.inc.in license.h @ONLY)
 set(GLOBAL_COMPILE_OPTIONS "")
 set(GLOBAL_LINKER_OPTIONS "")
 
-# ADS: The SPDLOG_USE_STD_FORMAT ensures that types are formatted using
-# std::format which is slower and likely should be replaced but more convinient
-# for now
+# ADS: SPDLOG_USE_STD_FORMAT ensures that types are formatted with
+# std::format. Likely slower and should be replaced but convinient for now
 add_compile_definitions(SPDLOG_USE_STD_FORMAT)
 
 include(cmake/options.cmake)
