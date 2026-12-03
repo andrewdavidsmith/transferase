@@ -351,7 +351,7 @@ the usual `--build` step in cmake. Our goal is to make a source tree that
 conforms to what R wants, so R can build it in the best way to work with R.
 
 ```console
-cmake -B build -DBUILD_R=on -DCMAKE_INSTALL_PREFIX=Rxfr -Wno-dev
+cmake -B build -DBUILD_R=on -DCMAKE_INSTALL_PREFIX=Rxfr -Wno-author
 ```
 
 The `-Wno-dev` is to avoid warnings, and might not be needed in a few months.
