@@ -24,7 +24,7 @@ xfr compress -d methylome_dir -m methylome_name -o output_dir
 xfr compress -u -d methylome_dir -m methylome_name -o output_dir
 )";
 
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 #include <chrono>
 #include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
 #include <format>

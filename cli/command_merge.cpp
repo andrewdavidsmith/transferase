@@ -28,7 +28,7 @@ xfr merge -o merged.m16 -i SRX0123*.m16
 #include "utilities.hpp"
 
 #include "CLI11/CLI11.hpp"
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 #include <chrono>
 #include <cstdint>

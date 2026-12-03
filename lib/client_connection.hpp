@@ -13,7 +13,7 @@
 #include "server_error_code.hpp"
 #include "transfer_stats.hpp"
 
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 #include <asio.hpp>
 #include <config.h>

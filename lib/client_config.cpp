@@ -9,7 +9,7 @@
 #include "system_config.hpp"
 
 #include "nlohmann/json.hpp"
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 #include <config.h>
 

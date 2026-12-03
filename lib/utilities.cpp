@@ -3,7 +3,7 @@
 #include "utilities.hpp"
 #include "logger.hpp"  // IWYU pragma: keep
 
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 #include <filesystem>
 #include <string>

@@ -2,7 +2,7 @@
 
 #include "command_server_config.hpp"
 
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 static constexpr auto about = R"(
 generate a configuration file for a transferase server

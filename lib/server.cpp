@@ -8,7 +8,7 @@
 #include "xfr_signal_set.hpp"
 
 #include <asio.hpp>
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 #include <cassert>
 #include <cerrno>

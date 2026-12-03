@@ -24,7 +24,7 @@ xfr index -v debug -x /path/to/index_directory -g hg38.fa
 )";
 
 #include <stdlib.h>  // for EXIT_FAILURE, EXIT_SUCCESS
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 #include <chrono>
 #include <format>
 #include <map>

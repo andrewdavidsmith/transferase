@@ -9,7 +9,7 @@
 #include "transfer_stats.hpp"
 
 #include <asio.hpp>
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 #include <chrono>
 #include <compare>  // for operator<=

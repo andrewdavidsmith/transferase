@@ -33,7 +33,7 @@ xfr config -c ./local_server_config --download none \
     -d my_methylomes -x my_indexes -s localhost -p 5000
 )";
 
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 #include <cstdlib>
 #include <exception>
 #include <filesystem>

@@ -61,7 +61,7 @@ xfr query -s localhost -p 5000 -x index_dir \
 #include <print>
 #include <ranges>
 #include <span>
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 #include <stdexcept>  // for std::runtime_error
 #include <string>
 #include <string_view>

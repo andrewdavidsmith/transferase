@@ -2,7 +2,7 @@
 
 #include "command_check.hpp"
 
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 static constexpr auto about = R"(
 check the given files for correctness and consistency

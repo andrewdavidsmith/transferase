@@ -2,8 +2,8 @@
 
 #include "logger.hpp"
 
-#include <spdlog/sinks/basic_file_sink.h>  // IWYU pragma: keep
-#include <spdlog/spdlog.h>
+#include "spdlog/sinks/basic_file_sink.h"  // IWYU pragma: keep
+#include "spdlog/spdlog.h"
 
 #include <memory>
 #include <stdexcept>

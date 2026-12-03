@@ -2,7 +2,7 @@
 
 #include "command_format.hpp"
 
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 static constexpr auto about = R"(
 convert single-CpG methylation levels into methylome format

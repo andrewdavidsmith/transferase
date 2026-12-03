@@ -37,7 +37,7 @@ xfr server -s localhost -d methylomes -x indexes
 #include <memory>  // std::make_shared
 #include <print>
 #include <span>
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 #include <string>
 #include <string_view>
 #include <system_error>
