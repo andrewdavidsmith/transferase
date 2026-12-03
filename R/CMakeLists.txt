@@ -67,6 +67,12 @@ install(
   PATTERN "tests" EXCLUDE
 )
 
+# Copy the files from the spdlog subdir
+install(
+  DIRECTORY ${PROJECT_SOURCE_DIR}/lib/spdlog
+  DESTINATION src
+)
+
 # Clone the 'asio' sources (into the build directory). This happens at
 # configure time and not at build time.
 include(FetchContent)
