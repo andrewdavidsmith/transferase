@@ -5,7 +5,7 @@
 
 #include "nlohmann/json.hpp"  // IWYU pragma: keep
 
-#include <spdlog/spdlog.h>
+#include "spdlog/spdlog.h"
 
 #include <array>
 #include <format>
@@ -105,8 +105,8 @@ public:
 
   static auto
   instance(log_level_t min_log_level = log_level_t::info,
-           const std::string &appname = "", const std::string &log_file = "")
-    -> logger & {
+           const std::string &appname = "",
+           const std::string &log_file = "") -> logger & {
     static logger l(min_log_level, appname, log_file);
     return l;
   }
@@ -114,6 +114,13 @@ public:
   static auto
   set_level(const log_level_t l) {
     spdlog::set_level(l);
+  }
+
+  [[nodiscard]] static auto
+  get_level() -> std::string {
+    const auto u = std::to_underlying(spdlog::get_level());
+    const auto s = level_name[u];
+    return std::string(std::cbegin(s), std::cend(s));
   }
 
 private:
