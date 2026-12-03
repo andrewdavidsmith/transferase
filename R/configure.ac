@@ -49,11 +49,6 @@ AC_CHECK_HEADER([libdeflate.h], [],
   [AC_MSG_ERROR([libdeflate.h header not found. Please install libdeflate.])])
 AC_SEARCH_LIBS([libdeflate_deflate_compress], [deflate], [RXFR_LIBS="-ldeflate $RXFR_LIBS"],
                [AC_MSG_ERROR([libdeflate library not found. Please install libdeflate.])])
-dnl AC_CHECK_HEADER([libdeflate.h], [],
-dnl   [AC_MSG_ERROR([libdeflate.h header not found; please install libdeflate])])
-dnl AC_CHECK_LIB([deflate], [deflate_compress],
-dnl   [LIBS="-ldeflate $RXFR_LIBS"],
-dnl   [AC_MSG_ERROR([libdeflate library not found; please install libdeflate])])
 
 AC_SUBST([RXFR_LIBS])
 
