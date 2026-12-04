@@ -44,6 +44,7 @@ foreach(cpp_file ${cpp_files})
     ${ZLIB_INCLUDE_DIRS}
     ${ASIO_SOURCE_DIR}
     ${LIBDEFLATE_INCLUDE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}
   )
   target_compile_options(${BASE_NAME} PRIVATE ${GLOBAL_COMPILE_OPTIONS})
   list(APPEND LIBRARY_OBJECTS ${BASE_NAME})
