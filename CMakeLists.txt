@@ -35,9 +35,9 @@ configure_file(data/LICENSES.inc.in license.h @ONLY)
 set(GLOBAL_COMPILE_OPTIONS "")
 set(GLOBAL_LINKER_OPTIONS "")
 
-# ADS: SPDLOG_USE_STD_FORMAT ensures that types are formatted with
-# std::format. Likely slower and should be replaced but convinient for now
-add_compile_definitions(SPDLOG_USE_STD_FORMAT)
+# ADS: FMT_HEADER_ONLY ensures that we use the headers included in this repo for
+# spdlog and others, and not assume we have a lib to link to
+add_compile_definitions(FMT_HEADER_ONLY)
 
 include(cmake/options.cmake)
 
