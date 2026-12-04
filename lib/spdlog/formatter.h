@@ -4,7 +4,7 @@
 #pragma once
 
 #include "details/log_msg.h"
-#include "fmt/fmt.h"
+#include <fmt/format.h>
 
 SPDLOG_NAMESPACE_BEGIN
 

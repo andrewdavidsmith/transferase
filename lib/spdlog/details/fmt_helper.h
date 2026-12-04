@@ -5,7 +5,7 @@
 #include <chrono>
 #include <iterator>
 #include "../common.h"
-#include "../fmt/fmt.h"
+#include <fmt/format.h>
 #include <type_traits>
 
 #ifdef SPDLOG_USE_STD_FORMAT

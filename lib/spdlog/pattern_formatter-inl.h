@@ -15,7 +15,7 @@
 #include "mdc.h"
 #endif
 
-#include "fmt/fmt.h"
+#include <fmt/format.h>
 #include "formatter.h"
 
 #include <algorithm>
