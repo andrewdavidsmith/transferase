@@ -62,13 +62,18 @@ parse_counts_line(const std::string &line, std::uint32_t &pos,
 get_meth_file_format(const std::string &filename)
   -> std::tuple<counts_file_format, std::error_code>;
 
+[[nodiscard]] inline auto
+format_as(const transferase::counts_file_format x) -> std::string {
+  return std::to_string(std::to_underlying(x));
+}
+
 }  // namespace transferase
 
 template <>
 struct std::formatter<transferase::counts_file_format>
   : std::formatter<std::string> {
   auto
-  format(const transferase::counts_file_format &x, auto &ctx) const {
+  format(const transferase::counts_file_format x, auto &ctx) const {
     const auto u = std::to_underlying(x);
     const auto v = transferase::counts_file_format_name[u];
     return std::formatter<std::string>::format(v, ctx);

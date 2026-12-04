@@ -130,6 +130,18 @@ struct level_element_covered_t {
   static constexpr auto hdr_fmt_cls = "{}_M{}{}_R{}{}_C";
 };
 
+[[nodiscard]] inline auto
+format_as(const level_element_t &x) -> std::string {
+  return std::format(R"({{"n_meth": {}, "n_unmeth": {}}})", x.n_meth,
+                     x.n_unmeth);
+}
+
+[[nodiscard]] inline auto
+format_as(const level_element_covered_t &x) -> std::string {
+  return std::format(R"({{"n_meth": {}, "n_unmeth": {}, "n_covered": {}}})",
+                     x.n_meth, x.n_unmeth, x.n_covered);
+}
+
 }  // namespace transferase
 
 template <>
@@ -137,9 +149,7 @@ struct std::formatter<transferase::level_element_t>
   : std::formatter<std::string> {
   auto
   format(const transferase::level_element_t &x, auto &ctx) const {
-    return std::formatter<std::string>::format(
-      std::format(R"({{"n_meth": {}, "n_unmeth": {}}})", x.n_meth, x.n_unmeth),
-      ctx);
+    return std::formatter<std::string>::format(format_as(x), ctx);
   }
 };
 
@@ -148,10 +158,7 @@ struct std::formatter<transferase::level_element_covered_t>
   : std::formatter<std::string> {
   auto
   format(const transferase::level_element_covered_t &x, auto &ctx) const {
-    return std::formatter<std::string>::format(
-      std::format(R"({{"n_meth": {}, "n_unmeth": {}, "n_covered": {}}})",
-                  x.n_meth, x.n_unmeth, x.n_covered),
-      ctx);
+    return std::formatter<std::string>::format(format_as(x), ctx);
   }
 };
 

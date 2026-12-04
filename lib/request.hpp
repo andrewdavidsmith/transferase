@@ -65,8 +65,8 @@ struct request {
   }
 
   [[nodiscard]] static auto
-  get_aux_for_windows(const std::uint64_t sz, const std::uint64_t stp)
-    -> std::uint64_t {
+  get_aux_for_windows(const std::uint64_t sz,
+                      const std::uint64_t stp) -> std::uint64_t {
     return sz << 32 | stp;
   };
 
@@ -126,7 +126,8 @@ struct request {
                           [&](const auto &m) { s += std::format("\t{}", m); });
     // for (const auto &methylome_name : methylome_names)
     //   s += std::format("\t{}", methylome_name);
-    return std::format("{}\n", s);
+    s += '\n';
+    return s;
   }
 };
 
@@ -135,6 +136,12 @@ compose(request_buffer &buf, const request &req) -> std::error_code;
 
 [[nodiscard]] auto
 parse(const request_buffer &buf, request &req) -> std::error_code;
+
+/// For fmtlib formatting
+[[nodiscard]] inline auto
+format_as(const request &r) -> std::string {
+  return r.tostring();
+}
 
 }  // namespace transferase
 

@@ -4,7 +4,6 @@
 #define LIB_LOGGER_HPP_
 
 #include "nlohmann/json.hpp"  // IWYU pragma: keep
-
 #include "spdlog/spdlog.h"
 
 #include <array>
@@ -19,22 +18,6 @@
 #include <system_error>
 #include <thread>
 #include <utility>
-
-namespace spdlog {
-namespace level {
-// clang-format off
-  NLOHMANN_JSON_SERIALIZE_ENUM(level::level_enum, {
-    {level::level_enum::trace, "trace"},
-    {level::level_enum::debug, "debug"},
-    {level::level_enum::info, "info"},
-    {level::level_enum::warn, "warning"},
-    {level::level_enum::err, "error"},
-    {level::level_enum::critical, "critical"},
-    {level::level_enum::off, "off"},
-  })
-// clang-format on
-}  // namespace level
-}  // namespace spdlog
 
 using log_level_t = spdlog::level::level_enum;
 
@@ -68,19 +51,6 @@ static const std::map<std::string, log_level_t> str_to_level{
   {"off", log_level_t::off},
   // clang-format on
 };
-
-inline auto
-operator>>(std::istream &in, log_level_t &l) -> std::istream & {
-  // ADS: for parsing cli-specified level
-  std::string tmp;
-  if (!(in >> tmp))
-    return in;
-  l = spdlog::level::from_str(tmp);
-  // ADS: below unrecognized level name
-  if (l == log_level_t::off && tmp != "off")
-    in.setstate(std::ios::failbit);
-  return in;
-}
 
 using std::literals::string_view_literals::operator""sv;
 static constexpr auto level_name_array = std::array{
@@ -164,5 +134,36 @@ struct std::formatter<std::error_code> : std::formatter<std::string> {
     return std::formatter<std::string>::format(x.message(), ctx);
   }
 };
+
+template <>
+struct fmt::formatter<std::error_code> : fmt::formatter<std::string> {
+  /// For fmtlib formatting, and because we can't modify std
+  auto
+  format(const std::error_code &e, auto &ctx) const {
+    return fmt::formatter<std::string>::format(e.message(), ctx);
+  }
+};
+
+namespace spdlog {
+namespace level {
+// clang-format off
+NLOHMANN_JSON_SERIALIZE_ENUM(level::level_enum, {
+  {level::level_enum::trace, "trace"},
+  {level::level_enum::debug, "debug"},
+  {level::level_enum::info, "info"},
+  {level::level_enum::warn, "warning"},
+  {level::level_enum::err, "error"},
+  {level::level_enum::critical, "critical"},
+  {level::level_enum::off, "off"},
+})
+// clang-format on
+
+/// For fmtlib formatting
+[[nodiscard]] inline auto
+format_as(const level_enum l) -> std::string {
+  return std::format("{}", l);
+}
+}  // namespace level
+}  // namespace spdlog
 
 #endif  // LIB_LOGGER_HPP_
