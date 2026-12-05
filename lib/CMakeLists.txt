@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
-find_package(OpenSSL REQUIRED COMPONENTS SSL Crypto)
 find_package(Threads REQUIRED)
 find_package(LIBDEFLATE REQUIRED)
 
@@ -10,6 +9,27 @@ if(PACKAGE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")  # packaging and macOS
     set(Iconv_IS_BUILT_IN FALSE)
   endif()
   find_package(Iconv 1.19 REQUIRED)
+endif()
+
+if(USE_MBEDTLS)
+  if(MBEDTLS_ROOT AND NOT EXISTS MBEDTLS_ROOT)
+    set(MBEDTLS_ROOT "${PROJECT_SOURCE_DIR}/${MBEDTLS_ROOT}")
+  endif()
+  find_package(MbedTLS REQUIRED)
+else()
+  if(PACKAGE)
+    message(FATAL_ERROR "PACKAGE requires using -DUSE_MBEDTLS=on")
+  endif()
+  find_package(OpenSSL REQUIRED COMPONENTS SSL Crypto)
+endif()
+
+if(LIBCURL_ROOT_DIR)
+  if(NOT EXISTS LIBCURL_ROOT_DIR)
+    set(LIBCURL_ROOT_DIR "${PROJECT_SOURCE_DIR}/${LIBCURL_ROOT_DIR}")
+  endif()
+  find_package(CURL PATHS ${LIBCURL_ROOT_DIR} NO_DEFAULT_PATH REQUIRED)
+else()
+  find_package(CURL REQUIRED)
 endif()
 
 message(STATUS "Adding external header-only project 'asio'")
@@ -44,6 +64,7 @@ foreach(cpp_file ${cpp_files})
     ${ZLIB_INCLUDE_DIRS}
     ${ASIO_SOURCE_DIR}
     ${LIBDEFLATE_INCLUDE_DIR}
+    ${CURL_INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}
   )
   target_compile_options(${BASE_NAME} PRIVATE ${GLOBAL_COMPILE_OPTIONS})
@@ -65,10 +86,21 @@ target_link_libraries(transferase_system PUBLIC
   ${LIBRARY_OBJECTS}
   ZLIB::ZLIB
   Threads::Threads
-  OpenSSL::SSL
-  OpenSSL::Crypto
   LIBDEFLATE::LIBDEFLATE
+  CURL::libcurl
 )
+if(USE_MBEDTLS)
+  target_link_libraries(transferase_system PUBLIC
+    MbedTLS::mbedtls
+    MbedTLS::tfpsacrypto
+    MbedTLS::mbedx509
+  )
+else()
+  target_link_libraries(transferase_system PUBLIC
+    OpenSSL::SSL
+    OpenSSL::Crypto
+  )
+endif()
 
 if(PACKAGE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")  # packaging and macOS
   target_link_libraries(transferase_system PUBLIC Iconv::Iconv)
