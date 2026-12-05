@@ -452,9 +452,15 @@ download_index_files(const remote_data_resource &remote,
     const auto data_file =
       std::format("{}{}", stem, genome_index_data::filename_extension);
 
+    // clang-format off
     const download_request dr{
-      remote.hostname, remote.port, data_file, dirname, show_progress,
+      remote.hostname,
+      remote.port,
+      data_file,
+      dirname,
+      show_progress,
     };
+    // clang-format on
 
     const auto local_index_file =
       std::filesystem::path{dirname} / std::format("{}.cpg_idx", genome);
@@ -502,7 +508,8 @@ download_index_files(const remote_data_resource &remote,
 [[nodiscard]] static auto
 download_methbase_metadata_dataframe_file(
   const remote_data_resource &remote, const std::string &dirname,
-  const download_policy_t download_policy) -> std::error_code {
+  const download_policy_t download_policy, const bool show_progress)
+  -> std::error_code {
   const auto methbase_metadata_dataframe =
     remote.form_methbase_metadata_dataframe_target();
   const auto local_methbase_metadata_dataframe =
@@ -520,12 +527,15 @@ download_methbase_metadata_dataframe_file(
   // ADS: why do this check for 'is_outdated' for such a small file?
   // Maybe local modifications are only worth overwriting if the
   // remote is newer?
+  // clang-format off
   const download_request dr{
     remote.hostname,
     remote.port,
     methbase_metadata_dataframe,
     dirname,
+    show_progress,
   };
+  // clang-format on
 
   const bool is_outdated =
     methbase_metadata_dataframe_exists &&
@@ -556,8 +566,8 @@ download_methbase_metadata_dataframe_file(
 [[nodiscard]] static auto
 download_select_metadata_file(const remote_data_resource &remote,
                               const std::string &dirname,
-                              const download_policy_t download_policy)
-  -> std::error_code {
+                              const download_policy_t download_policy,
+                              const bool show_progress) -> std::error_code {
   const auto select_metadata_file = remote.form_select_metadata_target();
   const auto local_select_metadata_file =
     std::filesystem::path{dirname} /
@@ -574,12 +584,15 @@ download_select_metadata_file(const remote_data_resource &remote,
   // ADS: why do this check for 'is_outdated' for such a small file?
   // Maybe local modifications are only worth overwriting if the
   // remote is newer?
+  // clang-format off
   const download_request dr{
     remote.hostname,
     remote.port,
     select_metadata_file,
     dirname,
+    show_progress,
   };
+  // clang-format on
 
   const bool is_outdated =
     select_metadata_file_exists &&
@@ -646,14 +659,14 @@ client_config::install(const std::vector<std::string> &genomes,
     // metadata dataframe
     const auto methbase_metadata_dataframe_err =
       download_methbase_metadata_dataframe_file(remote, metadata_dir,
-                                                download_policy);
+                                                download_policy, show_progress);
     if (methbase_metadata_dataframe_err)
       spdlog::debug("Error obtaining metadata dataframe file: {}",
                     methbase_metadata_dataframe_err.message());
 
     // select metadata
-    const auto select_metadata_err =
-      download_select_metadata_file(remote, metadata_dir, download_policy);
+    const auto select_metadata_err = download_select_metadata_file(
+      remote, metadata_dir, download_policy, show_progress);
     if (select_metadata_err)
       spdlog::debug("Error obtaining 'select' metadata file: {}",
                     select_metadata_err.message());
