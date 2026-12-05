@@ -38,6 +38,8 @@ xfr config -c ./local_server_config --download none \
 #include <exception>
 #include <filesystem>
 #include <format>
+#include <functional>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <print>
@@ -48,8 +50,6 @@ xfr config -c ./local_server_config --download none \
 #include <tuple>
 #include <variant>  // IWYU pragma: keep
 #include <vector>
-#include <functional>
-#include <iterator>
 
 #include "cli_common.hpp"
 #include "client_config.hpp"
@@ -57,6 +57,7 @@ xfr config -c ./local_server_config --download none \
 #include "logger.hpp"
 #include "macos_helper.hpp"
 #include "utilities.hpp"
+
 #include "CLI11/CLI11.hpp"
 
 auto
@@ -206,7 +207,7 @@ command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     {"Methylome dir", or_none(cfg.methylome_dir)},
     {"Metadata dataframe", or_none(cfg.methbase_metadata_dataframe)},
     {"Select metadata", or_none(cfg.select_metadata)},
-    {"Log level", or_none(std::string(to_short_c_str(cfg.log_level)))},
+    {"Log level", or_none(to_string(cfg.log_level))},
     {"Genomes", or_none(genomes_joined)},
     {"Download policy", xfr::get_download_policy_message(download_policy)},
   });
