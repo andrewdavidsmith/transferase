@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "genome_index_metadata.hpp"
 
@@ -73,7 +52,7 @@ genome_index_metadata::get_n_windows(
 [[nodiscard]] auto
 genome_index_metadata::tostring() const noexcept -> std::string {
   static constexpr auto n_indent = 4;
-  nlohmann::json data = *this;
+  const nlohmann::json data = *this;
   return data.dump(n_indent);
 }
 
@@ -84,7 +63,11 @@ genome_index_metadata::get_n_cpgs_chrom() const noexcept
   n_cpgs_chrom.push_back(n_cpgs);
   std::adjacent_difference(std::cbegin(n_cpgs_chrom), std::cend(n_cpgs_chrom),
                            std::begin(n_cpgs_chrom));
+#if __cpp_lib_shift >= 202202L
+  std::ranges::shift_left(n_cpgs_chrom, 1);
+#else
   std::shift_left(std::begin(n_cpgs_chrom), std::end(n_cpgs_chrom), 1);
+#endif
   n_cpgs_chrom.resize(std::size(n_cpgs_chrom) - 1);
   return n_cpgs_chrom;
 }
