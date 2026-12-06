@@ -26,30 +26,31 @@ Examples:
 xfr check -x index_dir -d methylome_dir
 )";
 
-#include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
+#include "cli_common.hpp"
+#include "genome_index.hpp"
+#include "genome_index_set.hpp"
+#include "logger.hpp"
+#include "macos_helper.hpp"
+#include "metadata_is_consistent.hpp"
+#include "methylome.hpp"
+#include "methylome_set.hpp"
+#include "utilities.hpp"
+
+#include "CLI11/CLI11.hpp"
+
+#include <cstdlib>
 #include <format>
 #include <iterator>  // IWYU pragma: keep
 #include <map>
-#include <memory>  // for std::shared_ptr
+#include <memory>
 #include <print>
 #include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <tuple>
-#include <variant>  // IWYU pragma: keep
+#include <variant>
 #include <vector>
-
-#include "cli_common.hpp"
-#include "genome_index.hpp"
-#include "genome_index_set.hpp"
-#include "logger.hpp"
-#include "metadata_is_consistent.hpp"
-#include "methylome.hpp"
-#include "methylome_set.hpp"
-#include "utilities.hpp"
-#include "macos_helper.hpp"
-#include "CLI11/CLI11.hpp"
 
 auto
 command_check_main(int argc, char *argv[]) -> int {  // NOLINT
