@@ -23,10 +23,18 @@ Examples:
 xfr index -v debug -x /path/to/index_directory -g hg38.fa
 )";
 
-#include <stdlib.h>  // for EXIT_FAILURE, EXIT_SUCCESS
+#include "cli_common.hpp"
+#include "genome_index.hpp"
+#include "logger.hpp"
+#include "utilities.hpp"
+
+#include "CLI11/CLI11.hpp"
 #include "spdlog/spdlog.h"
+
 #include <chrono>
+#include <cstdlib>
 #include <format>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <print>
@@ -37,13 +45,6 @@ xfr index -v debug -x /path/to/index_directory -g hg38.fa
 #include <tuple>
 #include <variant>  // IWYU pragma: keep
 #include <vector>
-#include <iterator>
-
-#include "cli_common.hpp"
-#include "genome_index.hpp"
-#include "logger.hpp"
-#include "utilities.hpp"
-#include "CLI11/CLI11.hpp"
 
 auto
 command_index_main(int argc, char *argv[]) -> int {  // NOLINT
@@ -60,7 +61,7 @@ command_index_main(int argc, char *argv[]) -> int {  // NOLINT
   namespace xfr = transferase;
 
   std::string genome_filename{};
-  std::string index_file{};
+  // std::string index_file{};
   std::string index_directory{};
   spdlog::level::level_enum log_level{log_level_default};
 

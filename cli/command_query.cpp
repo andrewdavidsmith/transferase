@@ -45,9 +45,32 @@ xfr query -s localhost -p 5000 -x index_dir \
     -g hg38 -o output.txt -i intervals.bed -m methylomes.txt
 )";
 
-#include <algorithm>  // IWYU pragma: keep
+#include "bins_writer.hpp"
+#include "cli_common.hpp"
+#include "client_config.hpp"
+#include "genome_index.hpp"
+#include "genomic_interval.hpp"
+#include "intervals_writer.hpp"
+#include "level_element.hpp"
+#include "logger.hpp"
+#include "macos_helper.hpp"
+#include "methylome.hpp"
+#include "methylome_interface.hpp"
+#include "output_format_type.hpp"
+#include "query_container.hpp"
+#include "request.hpp"
+#include "request_type_code.hpp"
+#include "utilities.hpp"
+#include "windows_writer.hpp"
+
+#include "CLI11/CLI11.hpp"
+#include "nlohmann/json.hpp"
+#include "spdlog/spdlog.h"
+
 #include <asio.hpp>
-#include <cerrno>  // for errno
+
+#include <algorithm>  // IWYU pragma: keep
+#include <cerrno>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -61,7 +84,6 @@ xfr query -s localhost -p 5000 -x index_dir \
 #include <print>
 #include <ranges>
 #include <span>
-#include "spdlog/spdlog.h"
 #include <stdexcept>  // for std::runtime_error
 #include <string>
 #include <string_view>
@@ -71,26 +93,6 @@ xfr query -s localhost -p 5000 -x index_dir \
 #include <utility>      // for std::pair
 #include <variant>      // IWYU pragma: keep
 #include <vector>
-
-#include "CLI11/CLI11.hpp"
-#include "bins_writer.hpp"
-#include "cli_common.hpp"
-#include "client_config.hpp"
-#include "genome_index.hpp"
-#include "genomic_interval.hpp"
-#include "intervals_writer.hpp"
-#include "level_element.hpp"
-#include "logger.hpp"
-#include "macos_helper.hpp"
-#include "methylome.hpp"
-#include "methylome_interface.hpp"
-#include "nlohmann/json.hpp"
-#include "output_format_type.hpp"
-#include "query_container.hpp"
-#include "request.hpp"
-#include "request_type_code.hpp"
-#include "utilities.hpp"
-#include "windows_writer.hpp"
 
 namespace xfr = transferase;
 
@@ -114,7 +116,7 @@ format_methylome_names_brief(const std::vector<std::string> &names)
   return joined;
 }
 
-[[nodiscard]] inline auto
+[[nodiscard]] static inline auto
 read_methylomes_file(const std::string &filename, std::error_code &ec)
   -> std::vector<std::string> {
   std::ifstream in(filename);
@@ -183,8 +185,12 @@ query_intervals(const std::string &intervals_file,
   spdlog::debug("Elapsed time to prepare query: {:.3}s",
                 duration(format_query_start, format_query_stop));
 
-  const auto req = xfr::request{request_type, index.get_hash(),
-                                std::size(intervals), methylome_names};
+  const auto req = xfr::request{
+    .request_type = request_type,
+    .index_hash = index.get_hash(),
+    .aux_value = std::size(intervals),
+    .methylome_names = methylome_names,
+  };
 
   const auto query_start{std::chrono::high_resolution_clock::now()};
 
@@ -239,8 +245,12 @@ query_bins(const std::uint32_t bin_size, const output_options &outopts,
     request_type = xfr::request_type_code::bins_covered;
 
   // Read query intervals and validate them
-  const auto req =
-    xfr::request{request_type, index.get_hash(), bin_size, methylome_names};
+  const auto req = xfr::request{
+    .request_type = request_type,
+    .index_hash = index.get_hash(),
+    .aux_value = bin_size,
+    .methylome_names = methylome_names,
+  };
   std::error_code error;
   const auto query_start{std::chrono::high_resolution_clock::now()};
   const auto results = interface.get_levels<level_element>(req, index, error);
@@ -297,8 +307,12 @@ query_windows(const std::uint32_t window_size, const std::uint32_t window_step,
 
   const auto aux_val =
     xfr::request::get_aux_for_windows(window_size, window_step);
-  const auto req =
-    xfr::request{request_type, index.get_hash(), aux_val, methylome_names};
+  const auto req = xfr::request{
+    .request_type = request_type,
+    .index_hash = index.get_hash(),
+    .aux_value = aux_val,
+    .methylome_names = methylome_names,
+  };
   std::error_code error;
   const auto query_start{std::chrono::high_resolution_clock::now()};
   const auto results = interface.get_levels<level_element>(req, index, error);
@@ -653,10 +667,10 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   }
 
   const auto interface = xfr::methylome_interface{
-    cfg.methylome_dir,
-    cfg.hostname,
-    cfg.port,
-    local_mode,
+    .directory = cfg.methylome_dir,
+    .hostname = cfg.hostname,
+    .port_number = cfg.port,
+    .local_mode = local_mode,
   };
 
   // get methylome names either parsed from command line or in a file
@@ -701,7 +715,7 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   spdlog::info("Initiating");
 
   const auto rq = [&] {
-    typedef xfr::request_type_code rc;
+    using rc = xfr::request_type_code;
     if (!intervals_file.empty())
       return count_covered ? rc::intervals_covered : rc::intervals;
     if (bin_size > 0)
@@ -712,7 +726,7 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   }();
 
   error = [&] {
-    typedef xfr::request_type_code rc;
+    using rc = xfr::request_type_code;
     switch (rq) {
     case rc::intervals:
       return query_intervals(intervals_file, outopts, index, interface,

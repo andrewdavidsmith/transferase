@@ -41,7 +41,7 @@ download(const download_request &dr)
       if (!made_dir)
         return {m, out_ec};
     }
-    std::ofstream out_test(outfile);
+    const std::ofstream out_test(outfile);
     if (!out_test) {
       out_ec = std::make_error_code(std::errc(errno));
       return {m, out_ec};

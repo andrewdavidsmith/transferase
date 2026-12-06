@@ -64,9 +64,7 @@ xfr select -o output_file.txt -g hg38
 #include <utility>  // for std::pair
 #include <vector>
 
-namespace xfr = transferase;
-
-[[nodiscard]] auto
+[[nodiscard]] static auto
 load_selected_groups(const std::string &json_filename)
   -> std::map<std::string, std::map<std::string, std::string>> {
   static constexpr auto err_msg_fmt = "Failed to parse file: {}. Check that "
@@ -99,7 +97,7 @@ load_selected_groups(const std::string &json_filename)
 // initial groups are valid for the given metadata. This might fail, for
 // example, if the metadata changed since the user formed the groups, or if
 // the information in the groups file was modified.
-auto
+static auto
 validate_groups(const std::string &genome, const std::string &metadata_file,
                 const auto &groups, const auto &data) {
   static constexpr auto msg_fmt =
@@ -162,7 +160,7 @@ struct meth_meta {
   }
 };
 
-[[nodiscard]] auto
+[[nodiscard]] static auto
 load_data(const std::string &json_filename)
   -> std::map<std::string, std::vector<meth_meta>> {
   static constexpr auto err_msg_fmt =
@@ -355,7 +353,7 @@ get_groupname(std::string &groupname) -> bool {
   static constexpr auto enter_key_code = 10;
 
   const auto valid_char = [](const int x) {
-    return x < std::numeric_limits<unsigned char>::max() &&
+    return std::cmp_less(x, std::numeric_limits<unsigned char>::max()) &&
            (std::isalnum(x) || x == '.' || x == '_');
   };
 
@@ -380,7 +378,7 @@ get_groupname(std::string &groupname) -> bool {
   }
 }
 
-auto
+static auto
 make_named_group(
   const auto &selected_items, const std::string &default_group_name,
   std::map<std::string, std::map<std::string, std::string>> &groups) {
@@ -657,7 +655,7 @@ show_groups(auto &groups, const auto &info) {
       std::vector<std::string> original_group;
       for (const auto &[_, accession] : itr->second)
         original_group.push_back(accession);
-      std::string original_groupname = itr->first;
+      const std::string original_groupname = itr->first;
       groups.erase(itr);
       make_named_group(original_group, original_groupname, groups);
 
@@ -761,7 +759,7 @@ get_filename(std::string &filename) -> bool {
   static constexpr auto enter_key_code = 10;
 
   const auto valid_char = [](const int x) {
-    return x < std::numeric_limits<unsigned char>::max() &&
+    return std::cmp_less(x, std::numeric_limits<unsigned char>::max()) &&
            (std::isalnum(x) || x == '.' || x == '_' || x == '-');
   };
 
@@ -786,7 +784,7 @@ get_filename(std::string &filename) -> bool {
   }
 }
 
-auto
+static auto
 write_output(const auto &data, std::string &outfile) {
   using std::string_literals::operator""s;
   constexpr auto akr = " -- any key to resume";
@@ -814,7 +812,7 @@ write_output(const auto &data, std::string &outfile) {
   getch();
 }
 
-auto
+static auto
 write_groups(const auto &data, std::string &outfile) {
   using std::string_literals::operator""s;
   constexpr auto akr = " -- any key to resume";
@@ -841,7 +839,7 @@ write_groups(const auto &data, std::string &outfile) {
         throw std::runtime_error("error writing to file: " + outfile);
 
       static constexpr auto n_indent = 4;
-      nlohmann::json json_data = altname_name;
+      const nlohmann::json json_data = altname_name;
       std::println(out, "{}", json_data.dump(n_indent));
       mvprintw_wrap(0, 0, "Selected groups saved"s + akr);
     }
@@ -997,7 +995,7 @@ toggle_multi_remove(int &multi_mode, const std::vector<meth_meta> &filtered,
     do_remove(filtered, cursor_pos, selected_keys);
 }
 
-auto
+static auto
 main_loop(const std::vector<meth_meta> &data,
           std::map<std::string, std::map<std::string, std::string>> &groups,
           std::string &filename) -> std::vector<std::string> {
@@ -1063,7 +1061,7 @@ main_loop(const std::vector<meth_meta> &data,
             return true;
         return false;
       };
-      filtered.push_back({});
+      filtered.push_back({});  // NOLINT(modernize-use-emplace)
       assert(std::size(filtered) >= 2u);
       const auto &prev_filtered = filtered[std::size(filtered) - 2];
       std::ranges::copy_if(prev_filtered, std::back_inserter(filtered.back()),
@@ -1269,7 +1267,7 @@ signal_handler(int sig) {
   refresh();
   endwin();
   std::println("Terminating (received signal: {})", sig);
-  exit(sig);
+  std::exit(sig);  // NOLINT(concurrency-mt-unsafe)
 }
 
 static auto
@@ -1278,7 +1276,7 @@ signal_handler_message([[maybe_unused]] int sig) {
   refresh();
   endwin();
   std::println("Received user request to quit");
-  exit(0);
+  std::exit(EXIT_SUCCESS);  // NOLINT(concurrency-mt-unsafe)
 }
 
 /// Register all signals that could disrupt the curses and leave the

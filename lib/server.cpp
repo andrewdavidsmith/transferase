@@ -7,22 +7,22 @@
 #include "server_config.hpp"
 #include "xfr_signal_set.hpp"
 
-#include <asio.hpp>
 #include "spdlog/spdlog.h"
+#include <asio.hpp>
 
 #include <cassert>
 #include <cerrno>
 #include <csignal>
 #include <cstdint>
 #include <cstdlib>  // for std::exit, std::getenv, EXIT_SUCCESS
-#include <cstring>  // std::strsignal
+#include <cstring>  // strsignal
 #include <filesystem>
 #include <format>
 #include <fstream>
-#include <iterator>  // for std::size
-#include <memory>    // std::make_shared<>
+#include <iterator>
+#include <memory>
 #include <new>
-#include <sstream>  // for std::basic_ostringstream
+#include <sstream>
 #include <string>
 #include <system_error>
 #include <thread>
@@ -177,7 +177,7 @@ server::server(const std::string &address, const std::string &port,
   if (const pid_t pid = fork()) {
     if (pid > 0) {
       // in parent and need to exit
-      std::exit(EXIT_SUCCESS);
+      std::exit(EXIT_SUCCESS);  // NOLINT(concurrency-mt-unsafe)
     }
     else {
       ec = std::make_error_code(std::errc(errno));
@@ -211,7 +211,7 @@ server::server(const std::string &address, const std::string &port,
   // ioc.notify_fork(asio::io_context::fork_prepare);
   if (const pid_t pid = fork()) {
     if (pid > 0) {
-      std::exit(EXIT_SUCCESS);
+      std::exit(EXIT_SUCCESS);  // NOLINT(concurrency-mt-unsafe)
     }
     else {
       ec = std::make_error_code(std::errc(errno));
@@ -367,6 +367,7 @@ auto
 server::do_await_stop() -> void {
   // capture brings 'this' into search for names
   signals.async_wait([this](const std::error_code ec, const int signo) {
+    // NOLINTNEXTLINE(concurrency-mt-unsafe)
     spdlog::warn("Received signal {} ({})", strsignal(signo), ec);
     // stop server by cancelling all outstanding async ops; when all
     // have finished, the call to io_context::run() will finish
@@ -378,6 +379,7 @@ auto
 server::do_daemon_await_stop() -> void {
   // capture brings 'this' into search for names
   signals.async_wait([this](std::error_code ec, const int signo) {
+    // NOLINTNEXTLINE(concurrency-mt-unsafe)
     spdlog::warn("Received signal {} ({})", strsignal(signo), ec);
     const auto message = std::format("Daemon stopped (pid: {})", getpid());
     // NOLINTBEGIN(cppcoreguidelines-pro-type-vararg)

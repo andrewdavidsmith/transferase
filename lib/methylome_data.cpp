@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024-2025 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "methylome_data.hpp"
 
@@ -45,8 +24,8 @@
 #include <string>
 #include <system_error>
 #include <tuple>
-#include <type_traits>  // for is_same
-#include <utility>      // for pair, move
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 #ifdef BENCHMARK
@@ -74,7 +53,7 @@ methylome_data::get_n_cpgs_from_file(const std::string &filename) noexcept
   return get_n_cpgs_from_file(filename, ec);
 }
 
-[[nodiscard]] auto
+[[nodiscard]] static auto
 methylome_data_read(const std::string &filename,
                     const methylome_metadata &metadata,
                     std::error_code &ec) noexcept -> methylome_data {
@@ -206,7 +185,7 @@ get_levels_impl(const T b, const T e) noexcept -> U {
   for (auto cursor = b; cursor != e; ++cursor) {
     u.n_meth += cursor->n_meth;
     u.n_unmeth += cursor->n_unmeth;
-    if constexpr (std::is_same<U, level_element_covered_t>::value)
+    if constexpr (std::is_same_v<U, level_element_covered_t>)
       u.n_covered += (*cursor != mcount_pair{});
   }
   return u;
@@ -277,7 +256,7 @@ bin_levels_impl(genome_index_data::vec::const_iterator &posn_itr,
   while (posn_itr != posn_end && *posn_itr < bin_end) {
     t.n_meth += cpg_itr->n_meth;
     t.n_unmeth += cpg_itr->n_unmeth;
-    if constexpr (std::is_same<T, level_element_covered_t>::value)
+    if constexpr (std::is_same_v<T, level_element_covered_t>)
       t.n_covered += (*cpg_itr != mcount_pair{});
     ++cpg_itr;
     ++posn_itr;
@@ -375,7 +354,7 @@ include_window_levels_impl(
   while (posn_itr != posn_end && *posn_itr < window_end) {
     t.n_meth += cpg_itr->n_meth;
     t.n_unmeth += cpg_itr->n_unmeth;
-    if constexpr (std::is_same<lvl_elem_t, level_element_covered_t>::value)
+    if constexpr (std::is_same_v<lvl_elem_t, level_element_covered_t>)
       t.n_covered += (*cpg_itr != mcount_pair{});
     ++cpg_itr;
     ++posn_itr;
@@ -392,7 +371,7 @@ exclude_window_levels_impl(
   while (posn_itr != posn_end && *posn_itr < window_end) {
     t.n_meth -= cpg_itr->n_meth;
     t.n_unmeth -= cpg_itr->n_unmeth;
-    if constexpr (std::is_same<lvl_elem_t, level_element_covered_t>::value)
+    if constexpr (std::is_same_v<lvl_elem_t, level_element_covered_t>)
       t.n_covered -= (*cpg_itr != mcount_pair{});
     ++cpg_itr;
     ++posn_itr;
@@ -517,7 +496,7 @@ methylome_data::global_levels<level_element_covered_t>() const noexcept
     n_unmeth += cpg.n_unmeth;
     n_covered += (cpg != mcount_pair{});
   }
-  return {n_meth, n_unmeth, n_covered};
+  return {.n_meth = n_meth, .n_unmeth = n_unmeth, .n_covered = n_covered};
 }
 
 template <>
@@ -530,7 +509,7 @@ methylome_data::global_levels<level_element_t>() const noexcept
     n_meth += cpg.n_meth;
     n_unmeth += cpg.n_unmeth;
   }
-  return {n_meth, n_unmeth};
+  return {.n_meth = n_meth, .n_unmeth = n_unmeth};
 }
 
 [[nodiscard]] auto

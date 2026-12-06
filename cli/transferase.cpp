@@ -54,7 +54,7 @@ main(int argc, char *argv[]) {  // NOLINT(*-c-arrays)
     app.set_help_flag("");
 
     // clang-format off
-    // NOLINTBEGIN(cppcoreguidelines-avoid-c-arrays,cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    // NOLINTBEGIN(*-avoid-c-arrays,cppcoreguidelines-pro-bounds-pointer-arithmetic)
     app.add_subcommand("config", "configure a client for remote queries")
       ->callback([&]{command_config_main(argc - 1, argv + 1);});
     app.add_subcommand("server-config", "generate a server config file")
@@ -84,7 +84,7 @@ main(int argc, char *argv[]) {  // NOLINT(*-c-arrays)
       std::print("{}", license_text); throw CLI::Success(); },
       "print full license")
       ->callback_priority(CLI::CallbackPriority::FirstPreHelp);
-    // NOLINTEND(cppcoreguidelines-avoid-c-arrays,cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    // NOLINTEND(*-avoid-c-arrays,cppcoreguidelines-pro-bounds-pointer-arithmetic)
     // clang-format on
 
     if (std::ssize(args) == 1) {

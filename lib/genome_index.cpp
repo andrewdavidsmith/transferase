@@ -271,7 +271,7 @@ make_genome_index_plain(const std::string &genome_filename,
     // ADS: "+1" below to skip the ">" character
     chrom_sorter.emplace_back(idx++,
                               std::string(gfd_beg + start + 1, gfd_beg + stop));
-  std::ranges::sort(chrom_sorter, [](const auto a, const auto b) {
+  std::ranges::sort(chrom_sorter, [](const auto &a, const auto &b) {
     return a.second < b.second;
   });
 

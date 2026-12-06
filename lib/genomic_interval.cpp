@@ -32,6 +32,7 @@ parse(const genome_index_metadata &meta, const std::string_view line,
   if (cursor == line_end)
     ec = genomic_interval_error_code::error_parsing_bed_line;
   const std::string chrom_name(std::cbegin(line), cursor);
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   cursor += (cursor != line_end);  // skip delim if not at end
 
   // Parse start
@@ -40,6 +41,7 @@ parse(const genome_index_metadata &meta, const std::string_view line,
     const auto [itr, parse_err] = std::from_chars(cursor, line_end, start);
     if (!ec && parse_err != std::errc{})
       ec = genomic_interval_error_code::error_parsing_bed_line;
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     cursor = itr + (itr != line_end);  // and skip delim if not at end
   }
 
@@ -61,7 +63,11 @@ parse(const genome_index_metadata &meta, const std::string_view line,
     ec = genomic_interval_error_code::interval_past_chrom_end_in_index;
 
   return ec ? genomic_interval{}
-            : genomic_interval{ch_id_itr->second, start, stop};
+            : genomic_interval{
+                .ch_id = ch_id_itr->second,
+                .start = start,
+                .stop = stop,
+              };
 }
 
 [[nodiscard]] auto
@@ -96,7 +102,7 @@ genomic_interval::are_sorted(
   std::int32_t prev_ch_id{genomic_interval::not_a_chrom};
   for (const auto &i : intervals) {
     // ADS: double the size of we need more space
-    if (i.ch_id >= static_cast<std::int64_t>(std::size(chroms_seen)))
+    if (std::cmp_less(std::ssize(chroms_seen), i.ch_id))
       chroms_seen.resize(2 * std::size(chroms_seen));
     chroms_seen[i.ch_id] += (i.ch_id != prev_ch_id);
     prev_ch_id = i.ch_id;

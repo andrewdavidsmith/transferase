@@ -79,11 +79,12 @@ struct std::is_error_code_enum<counts_file_format_error_code>
 
 struct counts_file_format_error_code_category : std::error_category {
   // clang-format off
-  auto name() const noexcept -> const char * override {
+  [[nodiscard]] auto name() const noexcept -> const char * override {
     return "counts_file_format_error_code";
   }
 
-  auto message(const int condition) const -> std::string override {
+  [[nodiscard]] auto
+  message(const int condition) const -> std::string override {
     using std::string_literals::operator""s;
     switch (condition) {
     case 0: return "ok"s;
@@ -97,10 +98,10 @@ struct counts_file_format_error_code_category : std::error_category {
   // clang-format on
 };
 
-inline auto
+static inline auto
 make_error_code(counts_file_format_error_code e) -> std::error_code {
   static auto category = counts_file_format_error_code_category{};
-  return std::error_code(std::to_underlying(e), category);
+  return {std::to_underlying(e), category};
 }
 
 namespace transferase {
@@ -181,7 +182,7 @@ process_cpg_sites_xcounts(const std::string &infile, const genome_index &index)
   std::vector<methylome_data::vec> cpgs;
   for (const auto n_cpgs_chrom : index_meta.get_n_cpgs_chrom())
     // cppcheck-suppress useStlAlgorithm
-    cpgs.push_back(methylome_data::vec(n_cpgs_chrom));
+    cpgs.emplace_back(n_cpgs_chrom);
 
   std::uint32_t cpg_idx_out{};
 
@@ -273,7 +274,7 @@ process_cpg_sites_counts(const std::string &infile, const genome_index &index)
   std::vector<methylome_data::vec> cpgs;
   for (const auto n_cpgs_chrom : index_meta.get_n_cpgs_chrom())
     // cppcheck-suppress useStlAlgorithm
-    cpgs.push_back(methylome_data::vec(n_cpgs_chrom));
+    cpgs.emplace_back(n_cpgs_chrom);
 
   std::uint32_t cpg_idx_out{};
 

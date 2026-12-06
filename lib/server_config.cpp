@@ -39,7 +39,8 @@ server_config::make_paths_absolute() noexcept -> void {
 server_config::get_default_config_dir(std::error_code &error) -> std::string {
   static const auto config_dir_rhs =
     std::filesystem::path{".config"} / std::filesystem::path{"transferase"};
-  static const auto env_home = std::getenv("HOME");
+  static const auto env_home =
+    std::getenv("HOME");  // NOLINT(concurrency-mt-unsafe)
   if (!env_home) {
     error = std::make_error_code(std::errc{errno});
     return {};
@@ -147,7 +148,7 @@ server_config::read_config_file_no_overwrite(const std::string &config_file,
 [[nodiscard]] auto
 server_config::tostring() const -> std::string {
   static constexpr auto n_indent = 4;
-  nlohmann::json data = *this;
+  const nlohmann::json data = *this;
   return data.dump(n_indent);
 }
 

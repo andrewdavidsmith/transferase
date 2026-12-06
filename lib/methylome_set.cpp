@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "methylome_set.hpp"
 
@@ -52,7 +31,7 @@ methylome_set::get_methylome(const std::string &methylome_name,
   }
 
   const auto cached = [&] {
-    std::shared_lock read_lock{mtx};
+    const std::shared_lock read_lock{mtx};
     const auto meth_itr = accession_to_methylome.find(methylome_name);
     if (meth_itr != std::cend(accession_to_methylome))
       return meth_itr->second;
@@ -60,7 +39,7 @@ methylome_set::get_methylome(const std::string &methylome_name,
   }();  // shared lock released here
 
   if (cached) {
-    std::unique_lock write_lock{mtx};
+    const std::unique_lock write_lock{mtx};
     accessions.move_to_front(methylome_name);
     return cached;  // NOLINT (performance-no-automatic-move)
   }  // unique lock released here
@@ -89,7 +68,7 @@ methylome_set::get_methylome(const std::string &methylome_name,
   }
 
   // Now update cache with unique lock
-  std::unique_lock write_lock{mtx};
+  const std::unique_lock write_lock{mtx};
 
   // Double-check if another thread inserted this methylome while we were
   // loading

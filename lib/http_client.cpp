@@ -23,6 +23,14 @@
 #include <tuple>
 #include <utility>
 
+template <typename T>
+[[nodiscard]] static inline constexpr auto
+as_pct(const auto a, const auto b) {
+  const auto numerator = static_cast<double>(a) * 100.0;
+  const auto denominator = static_cast<double>(b);
+  return static_cast<T>(numerator / denominator);
+}
+
 namespace transferase {
 
 struct download_progress {
@@ -30,7 +38,7 @@ struct download_progress {
   indicators::ProgressBar bar;
   std::string label;
   double total_size{};
-  std::uint32_t prev_percent{101};  // Set this to 0 to show progress
+  std::uint32_t prev_percent{100 + 1};  // Set this to 0 to show progress
   download_progress() = default;
   explicit download_progress(const std::string &label) :
     bar{
@@ -52,13 +60,13 @@ struct download_progress {
   /// usually don't know the size when instantiating the progess bar
   auto
   set_total_size(const std::size_t &sz) -> void {
-    total_size = sz;
+    total_size = static_cast<double>(sz);
     prev_percent = 0;
   }
 
   auto
   update(std::uint64_t bytes_downloaded) -> void {
-    const std::uint32_t percent = (100.0 * bytes_downloaded) / total_size;
+    const auto percent = as_pct<std::uint32_t>(bytes_downloaded, total_size);
     if (percent > prev_percent) {
       bar.set_progress(percent);
       prev_percent = percent;
@@ -81,7 +89,7 @@ struct curl_setup_teardown {
 };
 
 /// a CURLOPT_XFERINFOFUNCTION callback
-auto
+static auto
 progress_callback(void *p, const curl_off_t dltot, const curl_off_t dl,
                   [[maybe_unused]] const curl_off_t ultot,
                   [[maybe_unused]] const curl_off_t ul) -> int {
@@ -94,9 +102,9 @@ progress_callback(void *p, const curl_off_t dltot, const curl_off_t dl,
   return 0;
 }
 
-auto
+static auto
 init_download() -> void {
-  static curl_setup_teardown unused;
+  static const curl_setup_teardown unused;
   (void)unused;  // NOLINT
 }
 
@@ -108,7 +116,7 @@ download_http(const std::string &url, const std::chrono::microseconds timeout,
   using curl_uptr = std::unique_ptr<CURL, decltype(&curl_easy_cleanup)>;
   using FILE_uptr = std::unique_ptr<std::FILE, int (*)(std::FILE *)>;
   FILE_uptr f{nullptr, &std::fclose};
-  curl_uptr curl(curl_easy_init(), &curl_easy_cleanup);
+  const curl_uptr curl(curl_easy_init(), &curl_easy_cleanup);
 
   download_progress progress(outfile);
   curl_easy_setopt(curl.get(), CURLOPT_FILETIME, 1);
