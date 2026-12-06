@@ -1,25 +1,4 @@
-/* MIT License
- *
- * Copyright (c) 2024 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "genome_index_data.hpp"
 
@@ -34,11 +13,11 @@
 #include <algorithm>
 #include <cassert>
 #include <cerrno>
-#include <cstdint>  // for std::uint32_t, std::uint64_t, std::int32_t
+#include <cstdint>
 #include <fstream>
-#include <functional>  // for std::plus
-#include <iterator>    // for std::back_insert_iterator, std::cbegin
-#include <numeric>     // for std::adjacent_difference, std::exclusive_scan
+#include <functional>
+#include <iterator>
+#include <numeric>
 #include <ranges>
 #include <string>
 #include <tuple>  // IWYU pragma: keep
@@ -64,7 +43,7 @@ genome_index_data::read(const std::string &data_file,
 
   genome_index_data data;
   for (const auto n_cpgs_chrom : n_cpgs) {
-    data.positions.push_back(vec(n_cpgs_chrom));
+    data.positions.emplace_back(n_cpgs_chrom);
 
     const auto n_bytes_expected =
       static_cast<std::streamsize>(n_cpgs_chrom * sizeof(std::uint32_t));
@@ -135,8 +114,10 @@ make_query_within_chrom(const genome_index_data::vec &positions,
     const auto pos_stop =
       rg::lower_bound(cursor, std::cend(positions), cr.stop);
     query[idx] = {
-      static_cast<q_elem_t>(rg::distance(std::cbegin(positions), cursor)),
-      static_cast<q_elem_t>(rg::distance(std::cbegin(positions), pos_stop)),
+      .start =
+        static_cast<q_elem_t>(rg::distance(std::cbegin(positions), cursor)),
+      .stop =
+        static_cast<q_elem_t>(rg::distance(std::cbegin(positions), pos_stop)),
     };
     ++idx;
   }
