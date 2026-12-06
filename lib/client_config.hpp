@@ -39,16 +39,10 @@ struct client_config {
   std::string log_file;
   spdlog::level::level_enum log_level{};
 
-  // The constructor has an overload that take a directory to look for
-  // the system config file since different APIs can't be expected to
-  // find things the same way.
-  client_config(const std::string &config_dir, const std::string &system_config,
+  client_config(std::string config_dir, const std::string &system_config,
                 std::error_code &error);
-
-  client_config(const std::string &config_dir, std::error_code &error);
-
-  client_config(const std::string &config_dir,
-                const std::string &system_config);
+  client_config(std::string config_dir, std::error_code &error);
+  client_config(std::string config_dir, const std::string &system_config);
 
   [[nodiscard]] auto
   config_file_exists() const -> bool;

@@ -114,7 +114,7 @@ client_config::get_log_file() const noexcept -> std::string {
 
 [[nodiscard]] auto
 client_config::get_default_config_dir(std::error_code &error) -> std::string {
-  auto env_home = std::getenv("HOME");
+  auto env_home = std::getenv("HOME");  // NOLINT(concurrency-mt-unsafe)
   if (!env_home) {
     error = std::make_error_code(std::errc::not_a_directory);
     return {};
@@ -145,7 +145,7 @@ client_config::assign_defaults_to_missing(std::string sys_config_dir,
       if (error)
         return;
     }
-    system_config cfg(sys_config_dir);
+    const system_config cfg(sys_config_dir);
     if (hostname.empty())
       hostname = cfg.hostname;
     if (port.empty())
@@ -160,10 +160,10 @@ client_config::assign_defaults_to_missing(std::string sys_config_dir,
     select_metadata = std::format(select_metadata_default, VERSION);
 }
 
-client_config::client_config(const std::string &config_dir_arg,
+client_config::client_config(std::string config_dir_arg,
                              const std::string &sys_config_dir,
                              std::error_code &error) :
-  config_dir{config_dir_arg} {
+  config_dir{std::move(config_dir_arg)} {
   if (config_dir.empty()) {
     config_dir = get_default_config_dir(error);
     if (error)
@@ -178,9 +178,9 @@ client_config::client_config(const std::string &config_dir_arg,
   select_metadata = std::format(select_metadata_default, VERSION);
 }
 
-client_config::client_config(const std::string &config_dir_arg,
+client_config::client_config(std::string config_dir_arg,
                              std::error_code &error) :
-  config_dir{config_dir_arg} {
+  config_dir{std::move(config_dir_arg)} {
   if (config_dir.empty()) {
     config_dir = get_default_config_dir(error);
     if (error)
@@ -196,9 +196,9 @@ client_config::client_config(const std::string &config_dir_arg,
   select_metadata = std::format(select_metadata_default, VERSION);
 }
 
-client_config::client_config(const std::string &config_dir_arg,
+client_config::client_config(std::string config_dir_arg,
                              const std::string &sys_config_dir) :
-  config_dir{config_dir_arg} {
+  config_dir{std::move(config_dir_arg)} {
   std::error_code error;
   if (config_dir.empty()) {
     config_dir = get_default_config_dir(error);
@@ -233,8 +233,7 @@ client_config::make_directories(std::error_code &error) const noexcept -> void {
   if (!methbase_metadata_dataframe.empty()) {
     const auto methbase_metadata_dataframe_path =
       fs::path(methbase_metadata_dataframe);
-    // If the path isn't absolute, we already have the directory by
-    // definition
+    // If the path isn't absolute, we already have the directory by definition
     if (methbase_metadata_dataframe_path.is_absolute()) {
       const auto methbase_metadata_dataframe_dir =
         methbase_metadata_dataframe_path.parent_path().string();
@@ -246,8 +245,7 @@ client_config::make_directories(std::error_code &error) const noexcept -> void {
 
   if (!select_metadata.empty()) {
     const auto select_metadata_path = fs::path(select_metadata);
-    // If the path isn't absolute, we already have the directory by
-    // definition
+    // If the path isn't absolute, we already have the directory by definition
     if (select_metadata_path.is_absolute()) {
       const auto select_metadata_dir =
         select_metadata_path.parent_path().string();
@@ -268,8 +266,7 @@ client_config::make_directories(std::error_code &error) const noexcept -> void {
   // ADS: not sure this one is needed
   if (!log_file.empty()) {
     const auto log_file_path = fs::path(log_file);
-    // If the path isn't absolute, we already have the directory by
-    // definition
+    // If the path isn't absolute, we already have the directory by definition
     if (log_file_path.is_absolute()) {
       const auto log_file_dir = log_file_path.parent_path().string();
       create(log_file_dir);
@@ -307,7 +304,6 @@ client_config::read_config_file(const std::string &config_file,
 [[nodiscard]] auto
 client_config::read(std::string config_dir, std::error_code &error) noexcept
   -> client_config {
-  namespace fs = std::filesystem;
   // If config dir is empty, get the default
   if (config_dir.empty()) {
     config_dir = get_default_config_dir(error);
@@ -407,7 +403,7 @@ client_config::save(std::error_code &error) const noexcept -> void {
 [[nodiscard]] auto
 client_config::tostring() const -> std::string {
   static constexpr auto n_indent = 4;
-  nlohmann::json data = *this;
+  const nlohmann::json data = *this;
   return data.dump(n_indent);
 }
 
@@ -581,9 +577,8 @@ download_select_metadata_file(const remote_data_resource &remote,
   if (error)
     return error;
 
-  // ADS: why do this check for 'is_outdated' for such a small file?
-  // Maybe local modifications are only worth overwriting if the
-  // remote is newer?
+  // ADS: why do this check for 'is_outdated' for such a small file?  Maybe
+  // local modifications are only worth overwriting if the remote is newer?
   // clang-format off
   const download_request dr{
     remote.hostname,
