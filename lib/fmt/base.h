@@ -8,6 +8,8 @@
 #ifndef FMT_BASE_H_
 #define FMT_BASE_H_
 
+// NOLINTBEGIN(clang-analyzer-optin.cplusplus.UninitializedObject)
+
 #if defined(FMT_IMPORT_STD) && !defined(FMT_MODULE)
 #  define FMT_MODULE
 #endif
@@ -2941,4 +2943,7 @@ FMT_END_NAMESPACE
 #ifdef FMT_HEADER_ONLY
 #  include "format.h"
 #endif
+
+// NOLINTEND(clang-analyzer-optin.cplusplus.UninitializedObject)
+
 #endif  // FMT_BASE_H_
