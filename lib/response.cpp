@@ -23,7 +23,7 @@ compose(std::span<char> buffer, const response_header &hdr) noexcept
   // ADS: use to_chars here
   const auto s = std::format("{}\t{}\t{}\t{}\t{}\n", hdr.status.value(),
                              VERSION, hdr.cols, hdr.rows, hdr.n_bytes);
-  assert(std::ranges::ssize(s) < std::ssize(buffer));
+  assert(std::size(s) < std::size(buffer));
   const auto data_end =
     std::ranges::copy(s, std::begin(buffer));  // in_out_result
   if (data_end.out == std::cend(buffer))
