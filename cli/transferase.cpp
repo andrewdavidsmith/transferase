@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
-/* transferase: analyze methbase methylomes
- */
+static constexpr auto app_description =
+  R"(transferase: analyze methbase methylomes
+)";
 
 #include "cli_common.hpp"
 #include "command_check.hpp"
@@ -36,7 +37,7 @@ main(int argc, char *argv[]) {  // NOLINT(*-c-arrays)
   try {
     const std::span args(argv, argc);
 
-    CLI::App app{"transferase: analyze methbase methylomes\n"};
+    CLI::App app{app_description};
     argv = app.ensure_utf8(argv);
     app.usage("Usage: xfr command [OPTIONS]");
     // if (argc >= 2)
