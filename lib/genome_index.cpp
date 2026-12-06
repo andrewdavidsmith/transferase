@@ -1,40 +1,19 @@
-/* MIT License
- *
- * Copyright (c) 2024 Andrew D Smith
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "genome_index.hpp"
 
 #include "genome_index_impl.hpp"
 #include "zlib_adapter.hpp"
 
-#include <fcntl.h>     // for open, O_RDONLY
-#include <sys/mman.h>  // for mmap, munmap, MAP_FAILED, MAP_PRIVATE
-#include <unistd.h>    // for close
+#include <fcntl.h>
+#include <sys/mman.h>  // for mmap
+#include <unistd.h>
 
 #include <algorithm>
 #include <cassert>
 #include <cerrno>
 #include <compare>
-#include <cstddef>  // for std::size_t
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <iterator>
@@ -161,21 +140,37 @@ genome_index::parse_genome_name(const std::string &filename,
 mmap_genome(const std::string &filename) noexcept -> genome_file {
   const int fd = open(std::data(filename), O_RDONLY, 0);
   if (fd < 0)
-    return {std::make_error_code(std::errc(errno)), nullptr, 0};
+    return {
+      .ec = std::make_error_code(std::errc(errno)),
+      .data = nullptr,
+      .sz = 0,
+    };
 
   std::error_code err;
   const std::uint64_t filesize = std::filesystem::file_size(filename, err);
   if (err)
-    return {std::make_error_code(std::errc(errno)), nullptr, 0};
+    return {
+      .ec = std::make_error_code(std::errc(errno)),
+      .data = nullptr,
+      .sz = 0,
+    };
   char *data =
     static_cast<char *>(mmap(nullptr, filesize, PROT_READ, MAP_PRIVATE, fd, 0));
 
   if (data == MAP_FAILED)
-    return {std::make_error_code(std::errc(errno)), nullptr, 0};
+    return {
+      .ec = std::make_error_code(std::errc(errno)),
+      .data = nullptr,
+      .sz = 0,
+    };
 
   close(fd);  // close file descriptor; kernel doesn't use it
 
-  return {std::error_code{}, data, filesize};
+  return {
+    .ec = std::error_code{},
+    .data = data,
+    .sz = filesize,
+  };
 }
 
 [[nodiscard]] STATIC auto
@@ -206,50 +201,47 @@ get_cpgs(const std::string_view chrom) noexcept -> genome_index_data::vec {
 }
 
 [[nodiscard]] STATIC auto
-get_chrom_name_starts(const char *data, const std::size_t sz) noexcept
-  -> std::vector<std::size_t> {
-  // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  const auto g_end = data + sz;
-  const char *g_itr = data;
-  std::vector<std::size_t> starts;
+get_chrom_name_starts(const std::span<const char> data) noexcept
+  -> std::vector<std::ptrdiff_t> {
+  std::vector<std::ptrdiff_t> starts;
+  auto g_itr = std::cbegin(data);
+  const auto g_end = std::cend(data);
   while ((g_itr = std::find(g_itr, g_end, '>')) != g_end)
-    starts.push_back(std::distance(data, g_itr++));
-  // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    starts.push_back(std::distance(std::cbegin(data), g_itr++));
   return starts;
 }
 
 [[nodiscard]] STATIC auto
-get_chrom_name_stops(std::vector<std::size_t> starts, const char *data,
-                     const std::size_t sz) noexcept
-  -> std::vector<std::size_t> {
-  const auto next_stop = [&](const std::size_t start) -> std::size_t {
-    // NOLINTNEXTLINE(*-pointer-arithmetic)
-    return std::distance(data, std::find(data + start, data + sz, '\n'));
-  };  // finds the stop position following each start position
+get_chrom_name_stops(std::vector<std::ptrdiff_t> starts,
+                     const std::span<const char> data) noexcept
+  -> std::vector<std::ptrdiff_t> {
+  const auto beg = std::cbegin(data);
+  const auto next_stop = [&](const std::ptrdiff_t start) -> std::ptrdiff_t {
+    // finds the stop position following each start position
+    const auto st = static_cast<std::ptrdiff_t>(start);
+    const auto next = std::find(beg + st, std::cend(data), '\n');
+    return std::distance(std::cbegin(data), next);
+  };
   std::ranges::transform(starts, std::begin(starts), next_stop);
   return starts;
 }
 
 [[nodiscard]] STATIC auto
-get_chroms(const char *data, const std::size_t sz,
-           const std::vector<std::size_t> &name_starts,
-           const std::vector<std::size_t> &name_stops) noexcept
+get_chroms(const std::span<const char> data,
+           const std::vector<std::ptrdiff_t> &name_starts,
+           const std::vector<std::ptrdiff_t> &name_stops) noexcept
   -> std::vector<std::string_view> {
   assert(!name_starts.empty() && !name_stops.empty());
-  std::vector<std::size_t> seq_stops(std::size(name_starts));
-  seq_stops.back() = sz;
-
+  std::vector<std::ptrdiff_t> seq_stops(std::size(name_starts));
+  seq_stops.back() = std::ssize(data);
   std::ranges::copy(std::cbegin(name_starts) + 1, std::cend(name_starts),
                     std::begin(seq_stops));
-  std::vector<std::size_t> seq_starts(name_stops);
-
+  std::vector<std::ptrdiff_t> seq_starts(name_stops);
   std::ranges::for_each(seq_starts, [](auto &x) { ++x; });
   std::vector<std::string_view> chroms;
-  for (const auto [sta, sto] : std::views::zip(seq_starts, seq_stops)) {
-    // NOLINTNEXTLINE(*-pointer-arithmetic)
-    chroms.emplace_back(data + sta, sto - sta);
-  }
-
+  const auto beg = std::cbegin(data);
+  for (const auto [start, stop] : std::views::zip(seq_starts, seq_stops))
+    chroms.emplace_back(beg + start, beg + stop);
   return chroms;
 }
 
@@ -263,24 +255,23 @@ make_genome_index_plain(const std::string &genome_filename,
   }
 
   // get start and stop positions of chrom names in the file
-  const auto name_starts = get_chrom_name_starts(gf.data, gf.sz);
-  const auto name_stops = get_chrom_name_stops(name_starts, gf.data, gf.sz);
+  const auto gf_data = std::span(gf.data, gf.sz);
+  const auto name_starts = get_chrom_name_starts(gf_data);
+  const auto name_stops = get_chrom_name_stops(name_starts, gf_data);
   if (name_starts.empty() || name_stops.empty()) {
     error = genome_index_error_code::failure_processing_fasta_file;
     return {};
   }
 
-  // NOLINTBEGIN(*-pointer-arithmetic)
-
   // initialize the chromosome order
+  const auto gfd_beg = std::cbegin(gf_data);
   std::vector<std::pair<std::uint32_t, std::string>> chrom_sorter;
   for (auto idx = 0;
        const auto [start, stop] : std::views::zip(name_starts, name_stops))
     // ADS: "+1" below to skip the ">" character
     chrom_sorter.emplace_back(idx++,
-                              std::string(gf.data + start + 1, gf.data + stop));
-
-  std::ranges::sort(chrom_sorter, [](const auto &a, const auto &b) {
+                              std::string(gfd_beg + start + 1, gfd_beg + stop));
+  std::ranges::sort(chrom_sorter, [](const auto a, const auto b) {
     return a.second < b.second;
   });
 
@@ -289,9 +280,7 @@ make_genome_index_plain(const std::string &genome_filename,
     chrom_sorter | std::views::elements<1> | std::ranges::to<std::vector>();
 
   // chroms is a view into 'gf.data' so don't free gf.data too early
-  auto chroms = get_chroms(gf.data, gf.sz, name_starts, name_stops);
-
-  // NOLINTEND(*-pointer-arithmetic)
+  auto chroms = get_chroms(std::span(gf.data, gf.sz), name_starts, name_stops);
 
   // order chrom sequences by the sorted order of their names
   chroms = std::views::transform(chrom_sorter | std::views::elements<0>,
@@ -356,35 +345,32 @@ make_genome_index_gzip(const std::string &genome_filename,
   }
 
   // get start and stop positions of chrom names in the file
-  const auto name_starts =
-    get_chrom_name_starts(std::data(raw), std::size(raw));
-  const auto name_stops =
-    get_chrom_name_stops(name_starts, std::data(raw), std::size(raw));
+  const auto raw_sp = std::span(raw);  // , std::size(raw));
+  const auto name_starts = get_chrom_name_starts(raw_sp);
+  const auto name_stops = get_chrom_name_stops(name_starts, raw_sp);
   if (name_starts.empty() || name_stops.empty()) {
     error = genome_index_error_code::failure_processing_fasta_file;
     return {};
   }
 
-  // NOLINTBEGIN(*-pointer-arithmetic)
+  const auto beg = std::cbegin(raw_sp);
   // initialize the chromosome order
   std::vector<std::pair<std::uint32_t, std::string>> chrom_sorter;
   for (auto idx = 0;
        const auto [start, stop] : std::views::zip(name_starts, name_stops))
     // ADS: "+1" below to skip the ">" character
-    chrom_sorter.emplace_back(
-      idx++, std::string(std::data(raw) + start + 1, std::data(raw) + stop));
+    chrom_sorter.emplace_back(idx++, std::string(beg + start + 1, beg + stop));
   std::ranges::sort(chrom_sorter, [](const auto &a, const auto &b) {
     return a.second < b.second;
   });
-  // NOLINTEND(*-pointer-arithmetic)
 
   genome_index_metadata meta;
   meta.chrom_order =
     chrom_sorter | std::views::elements<1> | std::ranges::to<std::vector>();
 
   // chroms is a view into 'std::data(raw)' so don't release raw too early
-  auto chroms =
-    get_chroms(std::data(raw), std::size(raw), name_starts, name_stops);
+  auto chroms = get_chroms(std::span(std::data(raw), std::size(raw)),
+                           name_starts, name_stops);
 
   // order chrom sequences by the sorted order of their names
   chroms = std::views::transform(chrom_sorter | std::views::elements<0>,
