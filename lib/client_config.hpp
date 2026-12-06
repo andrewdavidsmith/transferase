@@ -16,12 +16,6 @@
 #include <type_traits>
 #include <utility>
 
-namespace spdlog {
-namespace level {
-enum level_enum : int;
-}  // namespace level
-}  // namespace spdlog
-
 namespace transferase {
 
 struct client_config {

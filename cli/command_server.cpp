@@ -26,18 +26,16 @@ Examples:
 xfr server -s localhost -d methylomes -x indexes
 )";
 
+#include "spdlog/spdlog.h"
 #include <config.h>
 #include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
 #include <filesystem>
 #include <format>
-#include <fstream>
-#include <iostream>
 #include <iterator>
 #include <map>
 #include <memory>  // std::make_shared
 #include <print>
 #include <span>
-#include "spdlog/spdlog.h"
 #include <string>
 #include <string_view>
 #include <system_error>

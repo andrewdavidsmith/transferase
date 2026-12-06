@@ -22,6 +22,7 @@
 #include <CLI11/CLI11.hpp>
 
 #include <cstdlib>
+#include <exception>
 #include <functional>
 #include <iterator>
 #include <memory>
