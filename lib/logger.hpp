@@ -3,12 +3,12 @@
 #ifndef LIB_LOGGER_HPP_
 #define LIB_LOGGER_HPP_
 
+#include "fmt/format.h"
 #include "nlohmann/json.hpp"  // IWYU pragma: keep
 #include "spdlog/spdlog.h"
 
 #include <array>
 #include <format>
-#include <iostream>
 #include <iterator>
 #include <map>
 #include <ranges>
@@ -75,8 +75,8 @@ public:
 
   static auto
   instance(log_level_t min_log_level = log_level_t::info,
-           const std::string &appname = "",
-           const std::string &log_file = "") -> logger & {
+           const std::string &appname = "", const std::string &log_file = "")
+    -> logger & {
     static logger l(min_log_level, appname, log_file);
     return l;
   }
