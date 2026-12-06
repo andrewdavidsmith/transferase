@@ -10,6 +10,7 @@
 #include <cassert>
 #include <charconv>
 #include <format>
+#include <memory>
 #include <ranges>  // IWYU pragma: keep
 #include <string>
 #include <type_traits>

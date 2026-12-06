@@ -7,9 +7,11 @@
 #include "indicators/indicators.hpp"
 
 #include <curl/curl.h>
+#include <curl/system.h>  // for curl_off_t
 
 #include <array>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <ctime>
 #include <format>

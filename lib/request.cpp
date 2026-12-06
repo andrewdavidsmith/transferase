@@ -11,7 +11,9 @@
 #include <charconv>
 #include <format>
 #include <iterator>
+#include <memory>
 #include <ranges>  // IWYU pragma: keep
+#include <span>
 #include <string>
 
 namespace transferase {

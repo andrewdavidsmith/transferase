@@ -11,6 +11,7 @@
 #include "methylome_set.hpp"
 #include "query_container.hpp"  // IWYU pragma: keep
 #include "request.hpp"
+#include "request_type_code.hpp"
 #include "response.hpp"
 #include "server_error_code.hpp"
 
