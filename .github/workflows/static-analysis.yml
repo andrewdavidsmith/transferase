@@ -63,7 +63,7 @@ jobs:
         -DRUN_CPPCHECK=on \
         -DCMAKE_BUILD_TYPE=Build && \
         cmake --build build_cppcheck -j4
-  cppcheck:
+  iwyu:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
@@ -72,16 +72,14 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version: '3.13'
-    - name: Install cppcheck
-      run: |
-        python -m pip install --upgrade pip
-        pip install cppcheck
-    - name: Run cpplint
+    - name: Install iwyu
+      run: echo "iwyu"
+    - name: Run iwyu
       run: |
         cmake -B build_cppcheck \
         -DCMAKE_CXX_COMPILER=g++ \
         -DSTATIC_ANALYSIS=on \
-        -DRUN_CPPCHECK=on \
+        -DRUN_IWYU=on \
         -DCMAKE_BUILD_TYPE=Build && \
         cmake --build build_cppcheck -j4
   clang-tidy:
