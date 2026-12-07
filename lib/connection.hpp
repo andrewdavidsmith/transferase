@@ -11,8 +11,8 @@
 #include "response.hpp"
 #include "transfer_stats.hpp"
 
-#include <asio.hpp>
 #include "spdlog/spdlog.h"
+#include <asio.hpp>
 
 #include <chrono>
 #include <cstdint>
