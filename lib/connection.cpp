@@ -221,7 +221,7 @@ connection::respond_with_levels() -> void {
 
 auto
 connection::watchdog() -> void {
-  auto self = shared_from_this();
+  auto self = shared_from_this();  // NOLINT(misc-const-correctness)
   watchdog_timer.expires_at(deadline);
   watchdog_timer.async_wait([self](auto) {
     if (!self->is_stopped()) {

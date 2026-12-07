@@ -437,7 +437,7 @@ genome_index::list(const std::string &directory,
   static constexpr auto meta_extn = genome_index::meta_extn;
 
   using dir_itr_type = std::filesystem::directory_iterator;
-  auto dir_itr = dir_itr_type(directory, error);
+  const auto dir_itr = dir_itr_type(directory, error);
   if (error)
     return {};
 
