@@ -7,7 +7,10 @@ message(STATUS "Enabling static linkage for all non-system libraries")
 # required
 set(ZLIB_USE_STATIC_LIBS ON)
 set(LIBDEFLATE_USE_STATIC_LIBS ON)
-set(OPENSSL_USE_STATIC_LIBS ON)
+set(CURL_USE_STATIC_LIBS ON)
+if(NOT USE_MBEDTLS)
+  set(OPENSSL_USE_STATIC_LIBS ON)
+endif()
 
 # Python3 and nanobind: not relevant here
 
