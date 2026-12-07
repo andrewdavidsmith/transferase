@@ -7,6 +7,10 @@ stabilizes. You might find what seems like unnecessary redundancy in the steps
 below, but that's mostly because I copy-paste from this document, and want to
 keep things together.
 
+**Note (2026-12-07): transferase now uses libcurl. When building with
+`-DPACKAGE=on` it needs to be linked with MbedTLS when built. Instructions
+are [here](#libcurl-and-mbedtls). I hope to update these docs soon.**
+
 ## Ubuntu
 
 These instructions assume Ubuntu 24.04 and I'm using the Ubuntu 24.04 docker
@@ -730,3 +734,63 @@ once. Otherwise please go line-by-line.
   # Test that it worked
   python3 -c "from pyxfr import *; help(pyxfr)"
   ```
+
+## Libcurl and MbedTLS
+
+We need both MbedTLS and libcurl (the dev libraries from curl). Typically we
+would be starting inside the `transferase` source.
+
+MbedTLS: turn off everything we can and use position independent code for making
+the libcurl static library.
+```console
+export MBEDTLS_ROOT=$(pwd)/mbedtls && \
+mkdir -p external && cd external && \
+git clone --recursive https://github.com/Mbed-TLS/mbedtls.git && \
+cd mbedtls && \
+python3 -m venv .venv && \
+. .venv/bin/activate && \
+pip install jinja2 jsonschema && \
+cmake -B build \
+    -DCMAKE_POSITION_INDEPENDENT_CODE=on \
+    -DENABLE_TESTING=off \
+    -DENABLE_PROGRAMS=off \
+    -DCMAKE_C_COMPILER=gcc \
+    -DCMAKE_BUILD_TYPE=Release && \
+cmake --build build -j32 && \
+cmake --install build --prefix=${MBEDTLS_ROOT} && \
+deactivate && cd ../..
+```
+
+libcurl: turn off everything we can and specify our MbedTLS libraries directly.
+```console
+export CURL_ROOT=$(pwd)/curl && \
+mkdir -p external && cd external && \
+git clone https://github.com/curl/curl.git && \
+cd curl && \
+cmake -B build \
+    -DCURL_ZLIB=off \
+    -DCURL_ZSTD=off \
+    -DCURL_BROTLI=off \
+    -DCURL_USE_MBEDTLS=on \
+    -DMBEDTLS_INCLUDE_DIR=${MBEDTLS_ROOT}/include \
+    -DMBEDTLS_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedtls.a \
+    -DMBEDX509_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedx509.a \
+    -DMBEDCRYPTO_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedcrypto.a \
+    -DMBEDTLS_USE_STATIC_LIBS=on \
+    -DCURL_USE_LIBPSL=off \
+    -DCURL_USE_LIBSSH2=off \
+    -DUSE_NGHTTP2=off \
+    -DUSE_LIBIDN2=off \
+    -DCURL_DISABLE_LDAP=on \
+    -DBUILD_STATIC_LIBS=on \
+    -DBUILD_SHARED_LIBS=off \
+    -DBUILD_CURL_EXE=off \
+    -DCURL_BUILD_TESTING=off \
+    -DBUILD_MISC_DOCS=off \
+    -DBUILD_LIBCURL_DOCS=off \
+    -DENABLE_CURL_MANUAL=off \
+    -DCMAKE_BUILD_TYPE=Release && \
+cmake --build build -j32 && \
+cmake --install build --prefix=${CURL_ROOT} && \
+cd ../..
+```
