@@ -48,8 +48,8 @@
 #include <vector>
 
 [[nodiscard]] static inline auto
-find_dir(const std::vector<std::string> &paths,
-         const std::string &filename) -> std::string {
+find_dir(const std::vector<std::string> &paths, const std::string &filename)
+  -> std::string {
   static constexpr auto msg_fmt = "Failed to locate system config file: {}";
   for (const auto &p : paths) {
     // Some of the paths given by the environment might not exist
@@ -213,18 +213,19 @@ auto
 query_windows(const Rcpp::XPtr<transferase::remote_client> client,
               const std::string &genome,
               const std::vector<std::string> &methylomes,
-              const std::size_t window_size,
-              const std::size_t window_step) -> Rcpp::NumericMatrix {
+              const std::size_t window_size, const std::size_t window_step)
+  -> Rcpp::NumericMatrix {
   const auto levels = client->get_levels<transferase::level_element_t>(
     genome, methylomes, window_size, window_step);
   return convert_to_numeric_matrix(levels);
 }
 
 auto
-query_preprocessed(
-  const Rcpp::XPtr<transferase::remote_client> client,
-  const std::string &genome, const std::vector<std::string> &methylomes,
-  const Rcpp::XPtr<transferase::query_container> query) -> Rcpp::NumericMatrix {
+query_preprocessed(const Rcpp::XPtr<transferase::remote_client> client,
+                   const std::string &genome,
+                   const std::vector<std::string> &methylomes,
+                   const Rcpp::XPtr<transferase::query_container> query)
+  -> Rcpp::NumericMatrix {
   const auto levels = client->get_levels<transferase::level_element_t>(
     genome, methylomes, *query);
   return convert_to_numeric_matrix(levels);
@@ -269,18 +270,19 @@ auto
 query_windows_cov(const Rcpp::XPtr<transferase::remote_client> client,
                   const std::string &genome,
                   const std::vector<std::string> &methylomes,
-                  const std::size_t window_size,
-                  const std::size_t window_step) -> Rcpp::NumericMatrix {
+                  const std::size_t window_size, const std::size_t window_step)
+  -> Rcpp::NumericMatrix {
   const auto levels = client->get_levels<transferase::level_element_covered_t>(
     genome, methylomes, window_size, window_step);
   return convert_to_numeric_matrix(levels);
 }
 
 auto
-query_preprocessed_cov(
-  const Rcpp::XPtr<transferase::remote_client> client,
-  const std::string &genome, const std::vector<std::string> &methylomes,
-  const Rcpp::XPtr<transferase::query_container> query) -> Rcpp::NumericMatrix {
+query_preprocessed_cov(const Rcpp::XPtr<transferase::remote_client> client,
+                       const std::string &genome,
+                       const std::vector<std::string> &methylomes,
+                       const Rcpp::XPtr<transferase::query_container> query)
+  -> Rcpp::NumericMatrix {
   const auto levels = client->get_levels<transferase::level_element_covered_t>(
     genome, methylomes, *query);
   return convert_to_numeric_matrix(levels);
@@ -352,8 +354,8 @@ get_bin_names(const Rcpp::XPtr<transferase::remote_client> client,
 [[nodiscard]] auto
 get_window_names(const Rcpp::XPtr<transferase::remote_client> client,
                  const std::string &genome, const std::size_t window_size,
-                 const std::size_t window_step,
-                 const char sep) -> Rcpp::StringVector {
+                 const std::size_t window_step, const char sep)
+  -> Rcpp::StringVector {
   static constexpr auto total_buf_size{128};
   static constexpr auto buf_size{total_buf_size - 10};  // allow max digits
 
@@ -387,8 +389,8 @@ get_window_names(const Rcpp::XPtr<transferase::remote_client> client,
 }
 
 [[nodiscard]] auto
-get_interval_names(const Rcpp::DataFrame intervals,
-                   const char sep) -> Rcpp::StringVector {
+get_interval_names(const Rcpp::DataFrame intervals, const char sep)
+  -> Rcpp::StringVector {
   static constexpr auto total_buf_size{128};
   static constexpr auto buf_size{total_buf_size - 10};  // allow max digits
 
@@ -422,8 +424,8 @@ get_interval_names(const Rcpp::DataFrame intervals,
 
 [[nodiscard]] auto
 get_n_cpgs(const Rcpp::XPtr<transferase::remote_client> client,
-           const std::string &genome,
-           const Rcpp::DataFrame intervals) -> Rcpp::NumericMatrix {
+           const std::string &genome, const Rcpp::DataFrame intervals)
+  -> Rcpp::NumericMatrix {
   const auto query = format_query_impl(*client, genome, intervals);
   const auto n_cpgs = query.get_n_cpgs();
   Rcpp::NumericMatrix m(std::size(n_cpgs), 1);
@@ -444,8 +446,8 @@ get_n_cpgs_query(const Rcpp::XPtr<transferase::query_container> query)
 
 [[nodiscard]] auto
 get_n_cpgs_bins(const Rcpp::XPtr<transferase::remote_client> client,
-                const std::string &genome,
-                const std::uint32_t bin_size) -> Rcpp::NumericMatrix {
+                const std::string &genome, const std::uint32_t bin_size)
+  -> Rcpp::NumericMatrix {
   std::error_code error{};
   const auto idx_itr = client->indexes->get_genome_index(genome, error);
   if (error) {
