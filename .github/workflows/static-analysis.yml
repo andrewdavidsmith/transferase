@@ -11,22 +11,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Install clang-format
       run: |
+        sudo apt-get update
         sudo apt-get install -y clang-format
     - name: Run clang-format
       run: |
         git ls-files '*.*pp' | \
-        grep -v "\(CLI11\|nlohmann\|indicators\)" | \
+        grep -v "\(CLI11\|nlohmann\|indicators\|fmt\|spdlog\)" | \
         xargs -n 1 -P 4 clang-format -n -Werror
   cpplint:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Python setup
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: '3.13'
     - name: Install cpplint
@@ -35,25 +36,72 @@ jobs:
         pip install cpplint
     - name: Run cpplint
       run: |
-        git ls-files '*.*pp' | \
-        grep -v "\(CLI11\|nlohmann\|indicators\)" | \
-        xargs -P 4 -n 1 cpplint --quiet --repository=.
+        cmake -B build_cpplint \
+        -DCMAKE_CXX_COMPILER=g++ \
+        -DSTATIC_ANALYSIS=on \
+        -DRUN_CPPLINT=on \
+        -DCMAKE_BUILD_TYPE=Build && \
+        cmake --build build_cpplint -j4
   cppcheck:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Python setup
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: '3.13'
     - name: Install cppcheck
       run: |
         python -m pip install --upgrade pip
         pip install cppcheck
-    - name: Run cppcheck
+    - name: Run cpplint
       run: |
-        git ls-files '*.*pp' | \
-        grep -v "\(CLI11\|nlohmann\|indicators\)" | \
-        xargs -P 4 -n 1 cppcheck --enable=all \
-        --inline-suppr --suppressions-list=.cppcheck_suppress
+        cmake -B build_cppcheck \
+        -DCMAKE_CXX_COMPILER=g++ \
+        -DSTATIC_ANALYSIS=on \
+        -DRUN_CPPCHECK=on \
+        -DCMAKE_BUILD_TYPE=Build && \
+        cmake --build build_cppcheck -j4
+  cppcheck:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+    - name: Python setup
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+    - name: Install cppcheck
+      run: |
+        python -m pip install --upgrade pip
+        pip install cppcheck
+    - name: Run cpplint
+      run: |
+        cmake -B build_cppcheck \
+        -DCMAKE_CXX_COMPILER=g++ \
+        -DSTATIC_ANALYSIS=on \
+        -DRUN_CPPCHECK=on \
+        -DCMAKE_BUILD_TYPE=Build && \
+        cmake --build build_cppcheck -j4
+  clang-tidy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+    - name: Python setup
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+    - name: Install clang-tidy
+      run: |
+        python -m pip install --upgrade pip
+        pip install clang-tidy
+    - name: Run clang-tidy
+      run: |
+        cmake -B build_clang_tidy \
+        -DCMAKE_CXX_COMPILER=g++ \
+        -DSTATIC_ANALYSIS=on \
+        -DRUN_CLANG_TIDY=on \
+        -DCMAKE_BUILD_TYPE=Build && \
+        cmake --build build_clang_tidy -j4
