@@ -32,9 +32,18 @@ xfr server-config -c a_server_config_dir \
     --pid-file=/var/run/TRANSFERASE_SERVER_PID
 )";
 
+#include "cli_common.hpp"
+#include "logger.hpp"
+#include "request.hpp"
+#include "server_config.hpp"
+#include "utilities.hpp"
+
+#include "CLI11/CLI11.hpp"
+
 #include <cstdlib>
 #include <filesystem>
 #include <format>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <print>
@@ -42,14 +51,6 @@ xfr server-config -c a_server_config_dir \
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <iterator>
-
-#include "cli_common.hpp"
-#include "logger.hpp"
-#include "request.hpp"
-#include "server_config.hpp"
-#include "utilities.hpp"
-#include "CLI11/CLI11.hpp"
 
 auto
 command_server_config_main(int argc, char *argv[]) -> int {  // NOLINT
