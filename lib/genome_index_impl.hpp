@@ -29,7 +29,7 @@ struct genome_file {
 mmap_genome(const std::string &filename) noexcept -> genome_file;
 
 [[nodiscard]] STATIC auto
-cleanup_mmap_genome(genome_file &gf) noexcept -> std::error_code;
+cleanup_mmap_genome(const genome_file &gf) noexcept -> std::error_code;
 
 [[nodiscard]] STATIC auto
 get_cpgs(const std::string_view chrom) noexcept -> genome_index_data::vec;

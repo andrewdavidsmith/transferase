@@ -148,11 +148,8 @@ methylome::list(const std::string &dirname, std::error_code &error) noexcept
 
   auto meta_names = std::ranges::transform_view(data_files, to_meta_file) |
                     std::ranges::to<std::vector>();
-
-  std::unordered_set<std::string> meta_names_lookup(std::cbegin(meta_names),
-                                                    std::cend(meta_names));
-  // for (const auto &m : meta_names)
-  //   meta_names_lookup.emplace(m);
+  const std::unordered_set<std::string> meta_names_lookup(
+    std::cbegin(meta_names), std::cend(meta_names));
   meta_names.clear();
 
   const auto remove_all_suffixes = [&](std::string s) {

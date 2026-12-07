@@ -134,8 +134,7 @@ connection::read_query() -> void {
     [this, self](const auto ec, const auto n_bytes) -> std::size_t {
       query_stats.update(n_bytes);
       set_deadline(comm_timeout_sec);
-      auto completion_condition = transfer_all_higher_max();
-      return is_stopped() ? 0 : completion_condition(ec, n_bytes);
+      return is_stopped() ? 0 : transfer_all_higher_max()(ec, n_bytes);
     },
     [this, self](const auto ec, const auto n_bytes) {
       query_stats.update(n_bytes);
@@ -207,8 +206,7 @@ connection::respond_with_levels() -> void {
     [this, self](const auto ec, const auto n_bytes) -> std::size_t {
       reply_stats.update(n_bytes);
       set_deadline(comm_timeout_sec);
-      auto completion_condition = transfer_all_higher_max();
-      return is_stopped() ? 0 : completion_condition(ec, n_bytes);
+      return is_stopped() ? 0 : transfer_all_higher_max()(ec, n_bytes);
     },
     // completion token
     [this, self](const auto ec, const auto n_bytes) {

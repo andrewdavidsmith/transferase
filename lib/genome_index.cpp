@@ -174,7 +174,7 @@ mmap_genome(const std::string &filename) noexcept -> genome_file {
 }
 
 [[nodiscard]] STATIC auto
-cleanup_mmap_genome(genome_file &gf) noexcept -> std::error_code {
+cleanup_mmap_genome(const genome_file &gf) noexcept -> std::error_code {
   if (gf.data == nullptr)
     return std::make_error_code(std::errc::bad_file_descriptor);
   const int rc = munmap(static_cast<void *>(gf.data), gf.sz);
@@ -248,7 +248,7 @@ get_chroms(const std::span<const char> data,
 [[nodiscard]] STATIC auto
 make_genome_index_plain(const std::string &genome_filename,
                         std::error_code &error) noexcept -> genome_index {
-  genome_file gf = mmap_genome(genome_filename);  // memory map the genome file
+  const auto gf = mmap_genome(genome_filename);  // memory map the genome file
   if (gf.ec) {
     error = gf.ec;
     return {};
