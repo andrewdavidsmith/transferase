@@ -366,6 +366,7 @@ struct methylome_error_category : std::error_category {
     case 4: return "error writing methylome"s;
     case 5: return "methylome not found"s;
     case 6: return "methylome unknown error"s;
+    default: return "unknown error"s;
     }
     std::unreachable();
   }

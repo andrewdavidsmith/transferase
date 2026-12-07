@@ -160,6 +160,7 @@ struct server_config_error_category : std::error_category {
     case 3: return "failed to read server config file"s;
     case 4: return "failed to parse server config file"s;
     case 5: return "invalid server config file"s;
+    default: return "unknown error"s;
     }
     std::unreachable();
   }

@@ -144,6 +144,7 @@ struct genome_index_data_error_category : std::error_category {
     switch (code) {
     case 0: return "ok"s;
     case 1: return "failure reading file"s;
+    default: return "unknown error"s;
     }
     std::unreachable();
   }

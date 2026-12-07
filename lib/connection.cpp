@@ -90,7 +90,7 @@ connection::compute_windows() -> void {
 auto
 connection::read_request() -> void {
   set_deadline(comm_timeout_sec);
-  auto self = shared_from_this();
+  const auto self = shared_from_this();
   asio::async_read(
     socket, asio::buffer(req_buf), asio::transfer_exactly(request_buffer_size),
     [this, self](const auto ec, auto) {
@@ -128,7 +128,7 @@ auto
 connection::read_query() -> void {
   query.resize(req.aux_value);
   set_deadline(comm_timeout_sec);
-  auto self = shared_from_this();
+  const auto self = shared_from_this();
   asio::async_read(
     socket, asio::buffer(std::data(query), query.n_bytes()),
     [this, self](const auto ec, const auto n_bytes) -> std::size_t {
@@ -162,7 +162,7 @@ connection::respond_with_error() -> void {
   }
 
   set_deadline(comm_timeout_sec);
-  auto self = shared_from_this();
+  const auto self = shared_from_this();
   // clang-format off
   asio::async_write(socket, asio::buffer(resp_hdr_buf),
     [this, self](const auto ec, auto) {
@@ -183,7 +183,7 @@ connection::respond_with_header() -> void {
   }
 
   set_deadline(comm_timeout_sec);
-  auto self = shared_from_this();
+  const auto self = shared_from_this();
   // clang-format off
   asio::async_write(socket, asio::buffer(resp_hdr_buf),
     [this, self](const auto ec, auto) {
@@ -200,7 +200,7 @@ connection::respond_with_header() -> void {
 auto
 connection::respond_with_levels() -> void {
   set_deadline(comm_timeout_sec);
-  auto self = shared_from_this();
+  const auto self = shared_from_this();
   asio::async_write(
     socket, asio::buffer(get_send_buf(), resp_hdr.n_bytes),
     // completion condition

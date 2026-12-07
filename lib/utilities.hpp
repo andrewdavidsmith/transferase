@@ -6,7 +6,7 @@
 // Functions declared here are used by multiple source files
 
 #include <algorithm>  // IWYU pragma: keep
-#include <cctype>     // for isgraph, std::isgraph
+#include <cctype>
 #include <chrono>
 #include <cstdint>
 #include <iterator>
@@ -85,6 +85,7 @@ struct output_file_error_category : std::error_category {
     case 0: return "ok"s;
     case 1: return "is a directory"s;
     case 2: return "failed to open"s;
+    default: return "unknown error"s;
     }
     std::unreachable();
   }

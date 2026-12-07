@@ -120,7 +120,7 @@ client_config::get_default_config_dir(std::error_code &error) -> std::string {
     error = std::make_error_code(std::errc::not_a_directory);
     return {};
   }
-  auto env_home_path = std::filesystem::absolute(env_home, error);
+  const auto env_home_path = std::filesystem::absolute(env_home, error);
   if (error)
     return {};
   const auto dirname =

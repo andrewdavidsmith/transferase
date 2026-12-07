@@ -206,6 +206,7 @@ struct client_config_error_category : std::error_category {
     case 10: return "failed to read client config file"s;
     case 11: return "failed to parse client config file"s;
     case 12: return "invalid client config file"s;
+    default: return "unknown error"s;
     }
     std::unreachable();
   }

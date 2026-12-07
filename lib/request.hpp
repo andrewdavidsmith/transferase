@@ -185,6 +185,7 @@ struct request_error_category : std::error_category {
     case 4: return "error parsing methylome names"s;
     case 5: return "error reading query"s;
     case 6: return "request too large"s;
+    default: return "unknown error"s;
     }
     std::unreachable();
   }

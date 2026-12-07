@@ -80,15 +80,16 @@ struct query_container {
 
   /// @brief Get a pointer to the underlying memory used by this container.
   [[nodiscard]] auto
-  data(std::uint32_t n_bytes = 0) -> char * {
-    return reinterpret_cast<char *>(std::data(v)) + n_bytes;  // NOLINT
+  data(std::uint32_t byte_offset = 0) -> char * {
+    return reinterpret_cast<char *>(std::data(v)) + byte_offset;  // NOLINT
   }
 
   /// @brief Get a const pointer to the underlying memory used by this
   /// container.
   [[nodiscard]] auto
-  data(std::uint32_t n_bytes = 0) const -> const char * {
-    return reinterpret_cast<const char *>(std::data(v)) + n_bytes;  // NOLINT
+  data(std::uint32_t byte_offset = 0) const -> const char * {
+    // NOLINTNEXTLINE
+    return reinterpret_cast<const char *>(std::data(v)) + byte_offset;
   }
 
   // clang-format off

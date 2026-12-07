@@ -340,6 +340,7 @@ struct genome_index_error_category : std::error_category {
     case 0: return "ok"s;
     case 1: return "invalid genome name"s;
     case 2: return "failure processing FASTA file"s;
+    default: return "unknown error"s;
     }
     std::unreachable();
   }

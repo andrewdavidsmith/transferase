@@ -92,6 +92,7 @@ struct counts_file_format_error_code_category : std::error_category {
     case 2: return "failed to parse xcounts header"s;
     case 3: return "failed to find chromosome in xcounts header"s;
     case 4: return "incorrect chromosome size"s;
+    default: return "unknown error"s;
     }
     std::unreachable();  // unreachable
   }

@@ -4,6 +4,7 @@
 #define LIB_ENVIRONMENT_UTILITIES_HPP_
 
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <tuple>
 
@@ -19,7 +20,7 @@ get_time_as_string() -> std::string;
 get_hostname() -> std::tuple<std::string, std::error_code>;
 
 [[nodiscard]] auto
-get_version() -> std::string;
+get_version() -> std::string_view;
 
 }  // namespace transferase
 

@@ -457,6 +457,7 @@ genome_index::list(const std::string &directory,
 
   std::unordered_set<std::string> meta_names_lookup;
   for (const auto &m : meta_names)
+    // cppcheck-suppress useStlAlgorithm
     meta_names_lookup.emplace(m);
   meta_names.clear();
 

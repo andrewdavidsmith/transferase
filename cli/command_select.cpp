@@ -103,8 +103,8 @@ validate_groups(const std::string &genome, const std::string &metadata_file,
   static constexpr auto msg_fmt =
     "Accession {} from group {} not among methylomes for {} in {}";
   std::unordered_set<std::string> accessions;
-  for (const auto &d : data)
-    accessions.emplace(d.accession);
+  std::ranges::for_each(
+    data, [&](const auto &d) { accessions.emplace(d.accession); });
   for (const auto &group : groups) {
     for (const auto &[_, accession] : group.second) {
       if (accessions.find(accession) == std::cend(accessions))
@@ -417,8 +417,9 @@ make_named_group(
     std::ranges::sort(sorted_items);
     std::map<std::string, std::string> group;
     idx = 1;
-    for (const auto &item : sorted_items)
+    std::ranges::for_each(sorted_items, [&](const auto &item) {
       group.emplace(std::format("{}_{:0>5}", group_name, idx++), item);
+    });
     groups.emplace(group_name, group);
     mvprintw_wrap(0, 0, std::format("Formed group {}", group_name) + akr);
   }
@@ -1031,8 +1032,8 @@ main_loop(const std::vector<meth_meta> &data,
   init_pair(4, COLOR_BLUE, -1);   // Multiple selection mode active
 
   std::unordered_map<std::string, meth_meta> info;
-  for (const auto &d : data)
-    info.emplace(d.accession, d);
+  std::ranges::for_each(data,
+                        [&](const auto &d) { info.emplace(d.accession, d); });
 
   bool show_metadata = false;  // show metadata sample info
   std::unordered_set<std::string> selected_keys;

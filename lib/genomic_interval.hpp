@@ -90,6 +90,7 @@ struct genomic_interval_error_category : std::error_category {
     case 1: return "error parsing BED line"s;
     case 2: return "chrom name not found in index"s;
     case 3: return "interval past chrom end in index"s;
+    default: return "unknown error"s;
     }
     std::unreachable();
   }
