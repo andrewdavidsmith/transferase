@@ -26,12 +26,8 @@ include(CheckCXXCompilerFlag)
 
 include(GNUInstallDirs)
 
-# Configure full license with all dependencies
-file(READ data/LICENSE LICENSE_TEXT)
-configure_file(data/LICENSES.inc.in license.h @ONLY)
-
-# Collect any global linker options as needed and then apply them
-# individually to targets
+# Collect any global linker options as needed and then apply them individually
+# to targets
 set(GLOBAL_COMPILE_OPTIONS "")
 set(GLOBAL_LINKER_OPTIONS "")
 
@@ -45,8 +41,8 @@ include(cmake/options.cmake)
 include(cmake/data_config.cmake)
 
 if(USE_STATIC_LIBS)
-  # This needs to come before finding any libraries so that the static
-  # versions are identified
+  # This needs to come before finding any libraries so that the static versions
+  # are identified
   include(cmake/static_libs.cmake)
 endif()
 
@@ -89,7 +85,11 @@ endif()
 
 # ADS: set the most stringent warnings we can
 list(APPEND GLOBAL_COMPILE_OPTIONS
-  -Wall -Wextra -Wpedantic -Werror -Wfatal-errors
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+  -Wfatal-errors
 )
 
 if(STRIP_PATHS_FROM_BINARIES)
