@@ -15,7 +15,7 @@ jobs:
     - name: Install clang-format
       run: |
         sudo apt-get update
-        sudo apt-get install -y clang-format
+        sudo apt-get install clang-format
     - name: Run clang-format
       run: |
         git ls-files '*.*pp' | \
@@ -88,12 +88,12 @@ jobs:
       run: echo "iwyu"
     - name: Run iwyu
       run: |
-        cmake -B build_cppcheck \
+        cmake -B build_iwyu \
         -DCMAKE_CXX_COMPILER=g++ \
         -DSTATIC_ANALYSIS=on \
         -DRUN_IWYU=on \
         -DCMAKE_BUILD_TYPE=Build && \
-        cmake --build build_cppcheck -j4
+        cmake --build build_iwyu -j4
   clang-tidy:
     runs-on: ubuntu-latest
     steps:
