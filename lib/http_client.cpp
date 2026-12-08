@@ -33,6 +33,7 @@ as_pct(const auto a, const auto b) {
 
 namespace transferase {
 
+namespace {
 struct download_progress {
   static constexpr auto bar_width = 50u;
   indicators::ProgressBar bar;
@@ -73,7 +74,9 @@ struct download_progress {
     }
   }
 };
+}  // namespace
 
+namespace {
 struct curl_setup_teardown {
   curl_setup_teardown() {
     if (const auto r = curl_global_init(CURL_GLOBAL_DEFAULT); r != CURLE_OK)
@@ -87,6 +90,7 @@ struct curl_setup_teardown {
   ~curl_setup_teardown() { curl_global_cleanup(); }
   // clang-format on
 };
+}  // namespace
 
 /// a CURLOPT_XFERINFOFUNCTION callback
 static auto
@@ -180,8 +184,8 @@ download_http(const std::string &host, const std::string &port,
   -> std::tuple<http_header, std::error_code> {
   init_download();
   const auto url = std::format("{}://{}/{}", get_protocol(port), host, target);
-  auto header = download_http(url, timeout, outfile, show_progress);
-  return {header, http_error_code{}};
+  return {download_http(url, timeout, outfile, show_progress),
+          http_error_code{}};
 }
 
 [[nodiscard]] auto
