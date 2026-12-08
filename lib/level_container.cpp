@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
+#ifdef UNIT_TEST
+
 #include "level_container.hpp"
 #include "level_element.hpp"
 
@@ -9,10 +11,9 @@
 #include <string>
 #include <system_error>
 #include <vector>
+#endif
 
 namespace transferase {
-
-#ifdef UNIT_TEST
 
 [[nodiscard]] static inline auto
 get_n_columns(const std::string &line) -> std::uint32_t {
