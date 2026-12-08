@@ -180,7 +180,7 @@ command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
       }
     }
     else
-      cfg = tmp_cfg;
+      cfg = std::move(tmp_cfg);
   }
 
   // If the user is allowing defeaults, any args are left unspecified that can

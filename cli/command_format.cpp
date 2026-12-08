@@ -63,6 +63,7 @@ xfr format -g hg38 -d output_dir -m SRX012345.xsym.gz
 #include "utilities.hpp"
 #include "zlib_adapter.hpp"
 
+// NOLINTNEXTLINE(misc-use-internal-linkage)
 enum class counts_file_format_error_code : std::uint8_t {
   // clang-format off
   ok                                     = 0,
@@ -77,6 +78,7 @@ template <>
 struct std::is_error_code_enum<counts_file_format_error_code>
   : public std::true_type {};
 
+// NOLINTNEXTLINE(misc-use-internal-linkage)
 struct counts_file_format_error_code_category : std::error_category {
   // clang-format off
   [[nodiscard]] auto name() const noexcept -> const char * override {
@@ -101,7 +103,7 @@ struct counts_file_format_error_code_category : std::error_category {
 
 static inline auto
 make_error_code(counts_file_format_error_code e) -> std::error_code {
-  static auto category = counts_file_format_error_code_category{};
+  static const auto category = counts_file_format_error_code_category{};
   return {std::to_underlying(e), category};
 }
 
@@ -358,7 +360,7 @@ command_format_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   std::string methylome_name{};
   std::string methylome_dir{};
   spdlog::level::level_enum log_level{log_level_default};
-  bool zip{false};
+  bool zip{};
 
   std::error_code error;
   const std::string default_config_dir =

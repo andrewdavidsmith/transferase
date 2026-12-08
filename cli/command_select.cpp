@@ -114,6 +114,7 @@ validate_groups(const std::string &genome, const std::string &metadata_file,
   }
 }
 
+namespace {
 struct meth_meta {
   // ADS: the metadata is currently stored as a json object instead of a
   // string because of plans to allow the user to change which fields will be
@@ -159,6 +160,7 @@ struct meth_meta {
     return std::format("{}{}", acn, sample_name.substr(horiz_pos));
   }
 };
+}  // namespace
 
 [[nodiscard]] static auto
 load_data(const std::string &json_filename)
@@ -176,7 +178,7 @@ load_data(const std::string &json_filename)
     throw std::runtime_error("Failed to parse file: " + json_filename);
 
   std::map<std::string, std::vector<meth_meta>> r;
-  auto to_vec_key_vals = [&](auto &x) -> std::vector<meth_meta> {
+  const auto to_vec_key_vals = [&](auto &x) -> std::vector<meth_meta> {
     std::vector<meth_meta> v;
     for (const auto &[key, value] : x.items()) {
       const auto label_itr = value.find("label");
@@ -489,9 +491,9 @@ show_group(const std::string &group_name, auto &group, const auto &info) {
     mvprintw_wrap(0, 0,
                   std::format(hdr_fmt, group_name, cursor_pos + 1, n_items));
     idx = 0;
-    for (const auto &k : to_show) {
-      const auto &alt_name = k.first;
-      const auto &accession = k.second;
+    for (const auto &[alt_name, accession] : to_show) {
+      // const auto &alt_name = k.first;
+      // const auto &accession = k.second;
       const auto data_idx = disp_start + idx;  // global data index
       if (data_idx == cursor_pos)
         attron(COLOR_PAIR(2));
@@ -959,7 +961,7 @@ format_queries(const std::vector<std::string> &queries) -> std::string {
   std::string s = std::format("[filters: \"{}\"", queries.front());
   for (auto i = 1u; i < std::size(queries); ++i)
     s += std::format(", \"{}\"", queries[i]);
-  s += "]";
+  s += ']';
   return s;
 }
 

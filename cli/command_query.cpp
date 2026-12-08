@@ -97,12 +97,14 @@ xfr query -s localhost -p 5000 -x index_dir \
 namespace xfr = transferase;
 
 /// Gather options related to output
+namespace {
 struct output_options {
   std::string outfile;
   xfr::output_format_t outfmt{};
   std::uint32_t min_reads{};
   bool write_n_cpgs{};
 };
+}  // namespace
 
 [[nodiscard]] static inline auto
 format_methylome_names_brief(const std::vector<std::string> &names)
@@ -168,6 +170,7 @@ query_intervals(const std::string &intervals_file,
                 const xfr::methylome_interface &interface,
                 const std::vector<std::string> &methylome_names,
                 const std::vector<std::string> &alt_names) {
+  // NOLINTNEXTLINE(misc-const-correctness)
   auto request_type = xfr::request_type_code::intervals;
   if constexpr (std::is_same_v<level_element, xfr::level_element_covered_t>)
     request_type = xfr::request_type_code::intervals_covered;
@@ -180,7 +183,7 @@ query_intervals(const std::string &intervals_file,
 
   // Convert intervals into query
   const auto format_query_start{std::chrono::high_resolution_clock::now()};
-  auto query = index.make_query(intervals);
+  const auto query = index.make_query(intervals);
   const auto format_query_stop{std::chrono::high_resolution_clock::now()};
   spdlog::debug("Elapsed time to prepare query: {:.3}s",
                 duration(format_query_start, format_query_stop));
@@ -240,6 +243,7 @@ query_bins(const std::uint32_t bin_size, const output_options &outopts,
            const xfr::methylome_interface &interface,
            const std::vector<std::string> &methylome_names,
            const std::vector<std::string> &alt_names) {
+  // NOLINTNEXTLINE(misc-const-correctness)
   auto request_type = xfr::request_type_code::bins;
   if constexpr (std::is_same_v<level_element, xfr::level_element_covered_t>)
     request_type = xfr::request_type_code::bins_covered;
@@ -299,6 +303,7 @@ query_windows(const std::uint32_t window_size, const std::uint32_t window_step,
               const xfr::methylome_interface &interface,
               const std::vector<std::string> &methylome_names,
               const std::vector<std::string> &alt_names) {
+  // NOLINTNEXTLINE(misc-const-correctness)
   auto request_type = xfr::request_type_code::windows;
   if constexpr (std::is_same_v<level_element, xfr::level_element_covered_t>)
     request_type = xfr::request_type_code::windows_covered;
