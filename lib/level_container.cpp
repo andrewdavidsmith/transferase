@@ -84,6 +84,6 @@ read_level_container_covered(const std::string &,
   return {};
 }
 
-#endif  // UNIT_TEST
-
 }  // namespace transferase
+
+#endif  // UNIT_TEST
