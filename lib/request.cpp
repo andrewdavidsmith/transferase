@@ -33,6 +33,7 @@ compose(std::span<char> buffer, const request &req) -> std::error_code {
   assert(std::size(s) < std::size(buffer));
 
   // std::ranges::in_out_result
+  // NOLINTNEXTLINE(misc-const-correctness)
   auto data_end = std::ranges::copy(s, std::begin(buffer));
   if (data_end.out == std::cend(buffer))
     return std::make_error_code(std::errc::result_out_of_range);
