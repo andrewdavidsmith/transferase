@@ -131,7 +131,7 @@ methylome::files_exist(const std::string &directory,
 methylome::list(const std::string &dirname, std::error_code &error) noexcept
   -> std::vector<std::string> {
   using dir_itr_type = std::filesystem::directory_iterator;
-  auto dir_itr = dir_itr_type(dirname, error);
+  const auto dir_itr = dir_itr_type(dirname, error);
   if (error)
     return {};
 
