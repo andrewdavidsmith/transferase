@@ -24,12 +24,9 @@ TEST(command_query_test, intervals_basic_local_test) {
   // Output filename and expected output
   static constexpr auto expected_output_file =
     "data/pAntiquusx_promoters_local.txt";
-
   const auto output_file =
     generate_temp_filename_cli("intervals_basic_local_test.txt");
-
-  // Define command line arguments
-  const auto argv = std::array{
+  static const auto argv = std::array{
     // clang-format off
     "query",
     "--local",
@@ -48,12 +45,11 @@ TEST(command_query_test, intervals_basic_local_test) {
     "--bed",
     // clang-format on
   };
-  const int argc = static_cast<int>(std::size(argv));
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  const auto argv_no_const = const_cast<char **>(std::data(argv));
+  const auto args = std::span(argv_no_const, std::size(argv));
 
-  // Run the main function
-  // NOLINTNEXTLINE(*-const-cast)
-  const int result =
-    command_query_main(argc, const_cast<char **>(std::data(argv)));
+  const int result = command_query_main(args);
 
   // Check that the output file is created
   EXPECT_EQ(result, EXIT_SUCCESS);
@@ -82,9 +78,7 @@ TEST(command_query_test, intervals_basic_local_test_scores) {
   static constexpr auto output_file = "data/output_file.txt";
   static constexpr auto unexpected_output_file =
     "data/pAntiquusx_promoters_local.txt";
-
-  // Define command line arguments
-  const auto argv = std::array{
+  static constexpr auto argv = std::array{
     // clang-format off
     "query",
     "--local",
@@ -103,12 +97,11 @@ TEST(command_query_test, intervals_basic_local_test_scores) {
     "--scores",
     // clang-format on
   };
-  const int argc = static_cast<int>(std::size(argv));
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  const auto argv_no_const = const_cast<char **>(std::data(argv));
+  const auto args = std::span(argv_no_const, std::size(argv));
 
-  // Run the main function
-  // NOLINTNEXTLINE(*-const-cast)
-  const int result =
-    command_query_main(argc, const_cast<char **>(std::data(argv)));
+  const int result = command_query_main(args);
 
   // Check that the output file is created
   EXPECT_EQ(result, EXIT_SUCCESS);
@@ -136,7 +129,7 @@ TEST(command_query_test, intervals_failing_remote_test) {
   static constexpr auto output_file = "data/remote_output_file.txt";
 
   // Define command line arguments
-  const auto argv = std::array{
+  static constexpr auto argv = std::array{
     // clang-format off
     "query",
     "-s",
@@ -155,12 +148,11 @@ TEST(command_query_test, intervals_failing_remote_test) {
     output_file,
     // clang-format on
   };
-  const int argc = static_cast<int>(std::size(argv));
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  const auto argv_no_const = const_cast<char **>(std::data(argv));
+  const auto args = std::span(argv_no_const, std::size(argv));
 
-  // Run the main function
-  // NOLINTNEXTLINE(*-const-cast)
-  const int result =
-    command_query_main(argc, const_cast<char **>(std::data(argv)));
+  const int result = command_query_main(args);
 
   // Check that the output file is created
   EXPECT_NE(result, EXIT_SUCCESS);
@@ -183,9 +175,7 @@ TEST(command_query_test, bins_basic_local_test) {
   static constexpr auto output_file = "data/output_file.txt";
   static constexpr auto expected_output_file =
     "data/SRX012346_bin100_local.txt";
-
-  // Define command line arguments
-  const auto argv = std::array{
+  static constexpr auto argv = std::array{
     // clang-format off
     "query",
     "--local",
@@ -204,12 +194,11 @@ TEST(command_query_test, bins_basic_local_test) {
     "--bed",
     // clang-format on
   };
-  const int argc = static_cast<int>(std::size(argv));
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  const auto argv_no_const = const_cast<char **>(std::data(argv));
+  const auto args = std::span(argv_no_const, std::size(argv));
 
-  // Run the main function
-  // NOLINTNEXTLINE(*-const-cast)
-  const int result =
-    command_query_main(argc, const_cast<char **>(std::data(argv)));
+  const int result = command_query_main(args);
 
   // Check that the output file is created
   EXPECT_EQ(result, EXIT_SUCCESS);

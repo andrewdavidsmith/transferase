@@ -27,26 +27,22 @@ TEST(command_index_test, basic_test) {
 
   const auto genome_path = std::filesystem::path{genome_directory} /
                            std::format(genome_name, ".fa.gz");
-
-  // Define command line arguments
-  const auto argv = std::array{
+  static constexpr auto argv = std::array{
     // clang-format off
     "index",
     "-x",
     output_directory,
     "-g",
-    "data/lutions/raw/eFlareon.fa.gz",  // std::data(genome_path.string()),
+    "data/lutions/raw/eFlareon.fa.gz",
     "-v",
     "debug",
     // clang-format on
   };
-  const int command_argc = sizeof(argv) / sizeof(argv[0]);
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  const auto argv_no_const = const_cast<char **>(std::data(argv));
+  const auto args = std::span(argv_no_const, std::size(argv));
 
-  // Run the main function
-  // NOLINTBEGIN(cppcoreguidelines-pro-type-const-cast)
-  const int result =
-    command_index_main(command_argc, const_cast<char **>(std::data(argv)));
-  // NOLINTEND(cppcoreguidelines-pro-type-const-cast)
+  const int result = command_index_main(args);
 
   const auto data_outfile =
     genome_index_data::compose_filename(output_directory, genome_name);

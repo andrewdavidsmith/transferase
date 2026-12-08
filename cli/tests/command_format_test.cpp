@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-#include <cstdlib>  // for EXIT_SUCCESS
+#include <cstdlib>
 #include <filesystem>
 #include <string>
 #include <system_error>
@@ -25,10 +25,7 @@ TEST(command_format_test, basic_test) {
   static constexpr auto methylome_name = "eFlareon_brain";
   static constexpr auto methylation_file =
     "data/lutions/raw/eFlareon_brain.sym.gz";
-
-  // Define command line arguments
-  // NOLINTBEGIN(cppcoreguidelines-avoid-c-arrays)
-  const char *command_argv[] = {
+  static constexpr auto argv = {
     // clang-format off
     "format",
     "-x",
@@ -41,14 +38,11 @@ TEST(command_format_test, basic_test) {
     methylation_file,
     // clang-format on
   };
-  // NOLINTEND(cppcoreguidelines-avoid-c-arrays)
-  const int command_argc = sizeof(command_argv) / sizeof(command_argv[0]);
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  const auto argv_no_const = const_cast<char **>(std::data(argv));
+  const auto args = std::span(argv_no_const, std::size(argv));
 
-  // Run the main function
-  // NOLINTBEGIN(cppcoreguidelines-pro-type-const-cast)
-  const int result =
-    command_format_main(command_argc, const_cast<char **>(command_argv));
-  // NOLINTEND(cppcoreguidelines-pro-type-const-cast)
+  const int result = command_format_main(args);
   EXPECT_EQ(result, EXIT_SUCCESS);
 
   const auto data_outfile =

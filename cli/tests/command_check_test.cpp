@@ -38,11 +38,11 @@ TEST(command_check_test, basic_test) {
     std::data(methylome_names[2]),
     // clang-format on
   };
-  const int argc = sizeof(argv) / sizeof(argv[0]);
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  const auto argv_no_const = const_cast<char **>(std::data(argv));
+  const auto args = std::span(argv_no_const, std::size(argv));
 
   // Run the main function
-  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
-  const int result =
-    command_check_main(argc, const_cast<char **>(std::data(argv)));
+  const int result = command_check_main(args);
   EXPECT_EQ(result, EXIT_SUCCESS);
 }

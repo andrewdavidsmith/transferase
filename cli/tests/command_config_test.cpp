@@ -28,13 +28,12 @@ TEST(command_config_test, run_success) {
     "none",
     // clang-format on
   };
-  // NOLINT(*-narrowing-conversions)
-  const int argc = static_cast<int>(std::size(argv));
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  const auto argv_no_const = const_cast<char **>(std::data(argv));
+  const auto args = std::span(argv_no_const, std::size(argv));
 
   EXPECT_EQ(argv[0], "config");
-  // NOLINTNEXTLINE(*-const-cast)
-  const int ret =
-    command_config_main(argc, const_cast<char **>(std::data(argv)));
+  const int ret = command_config_main(args);
   EXPECT_EQ(ret, EXIT_SUCCESS);
 
   std::error_code error;

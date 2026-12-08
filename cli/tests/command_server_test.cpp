@@ -11,8 +11,7 @@
 TEST(command_server_test, failing_server_missing_directory) {
   static constexpr auto methylome_directory = "data/lutions/methylomes";
   static constexpr auto index_directory = "data/lutions/indexes_non_existant";
-  // Define command line arguments
-  const auto argv = std::array{
+  static constexpr auto argv = std::array{
     // clang-format off
     "server",
     "-v",
@@ -25,9 +24,10 @@ TEST(command_server_test, failing_server_missing_directory) {
     methylome_directory,
     // clang-format on
   };
-  const int argc = static_cast<int>(std::size(argv));
-  // NOLINTNEXTLINE(*-const-cast)
-  const int res =
-    command_server_main(argc, const_cast<char **>(std::data(argv)));
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  const auto argv_no_const = const_cast<char **>(std::data(argv));
+  const auto args = std::span(argv_no_const, std::size(argv));
+
+  const int res = command_server_main(args);
   EXPECT_NE(res, EXIT_SUCCESS);
 }
