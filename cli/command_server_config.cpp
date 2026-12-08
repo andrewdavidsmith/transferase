@@ -2,8 +2,6 @@
 
 #include "command_server_config.hpp"
 
-#include "spdlog/spdlog.h"
-
 static constexpr auto about = R"(
 generate a configuration file for a transferase server
 )";
@@ -53,8 +51,7 @@ xfr server-config -c a_server_config_dir \
 #include <system_error>
 
 auto
-command_server_config_main(int argc, char *argv[]) -> int {  // NOLINT
-  auto args = std::span(argv, argc);
+command_server_config_main(const std::span<char *> args) -> int {
   static constexpr auto log_level_default = log_level_t::info;
   static constexpr auto command = "server-config";
   static const auto usage =
@@ -123,7 +120,7 @@ command_server_config_main(int argc, char *argv[]) -> int {  // NOLINT
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
+  CLI11_PARSE(app, std::ssize(args), std::data(args));
 
   std::error_code error;
   const auto config_file = xfr::server_config::get_config_file(cfg.config_dir);

@@ -3,7 +3,9 @@
 #ifndef CLI_COMMAND_LIST_HPP_
 #define CLI_COMMAND_LIST_HPP_
 
+#include <span>
+
 auto
-command_list_main(int argc, char *argv[]) -> int;  // NOLINT
+command_list_main(const std::span<char *> args) -> int;
 
 #endif  // CLI_COMMAND_LIST_HPP_

@@ -33,7 +33,16 @@ xfr config -c ./local_server_config --download none \
     -d my_methylomes -x my_indexes -s localhost -p 5000
 )";
 
+#include "cli_common.hpp"
+#include "client_config.hpp"
+#include "download_policy.hpp"
+#include "logger.hpp"
+#include "macos_helper.hpp"
+#include "utilities.hpp"
+
+#include "CLI11/CLI11.hpp"
 #include "spdlog/spdlog.h"
+
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
@@ -51,17 +60,8 @@ xfr config -c ./local_server_config --download none \
 #include <variant>  // IWYU pragma: keep
 #include <vector>
 
-#include "cli_common.hpp"
-#include "client_config.hpp"
-#include "download_policy.hpp"
-#include "logger.hpp"
-#include "macos_helper.hpp"
-#include "utilities.hpp"
-
-#include "CLI11/CLI11.hpp"
-
 auto
-command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
+command_config_main(const std::span<char *> args) -> int {
   static constexpr auto log_level_default = log_level_t::info;
   static constexpr auto download_policy_default =
     transferase::download_policy_t::missing;
@@ -75,8 +75,6 @@ command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
 
   namespace xfr = transferase;
 
-  const auto args = std::span(argv, argc);
-
   // ADS: paths should not be made absolute here since these paths will not be
   // used in this app but instead be written as specified into the config file.
   xfr::client_config cfg;
@@ -89,7 +87,6 @@ command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
   xfr::download_policy_t download_policy{download_policy_default};
 
   CLI::App app{about_msg};
-  // argv = app.ensure_utf8(argv);
   app.formatter(std::make_shared<transferase_formatter>());
 
   app.usage(usage);
@@ -146,7 +143,7 @@ command_config_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
+  CLI11_PARSE(app, std::ssize(args), std::data(args));
 
   xfr::logger::instance(cfg.log_level, command);
 

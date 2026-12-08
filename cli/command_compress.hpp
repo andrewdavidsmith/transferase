@@ -3,7 +3,9 @@
 #ifndef CLI_COMMAND_COMPRESS_HPP_
 #define CLI_COMMAND_COMPRESS_HPP_
 
+#include <span>
+
 auto
-command_compress_main(int argc, char *argv[]) -> int;  // NOLINT
+command_compress_main(const std::span<char *> args) -> int;
 
 #endif  // CLI_COMMAND_COMPRESS_HPP_

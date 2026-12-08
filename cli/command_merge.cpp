@@ -48,7 +48,7 @@ xfr merge -o merged.m16 -i SRX0123*.m16
 #include <vector>
 
 auto
-command_merge_main(int argc, char *argv[]) -> int {  // NOLINT
+command_merge_main(const std::span<char *> args) -> int {
   static constexpr auto log_level_default = log_level_t::info;
   static constexpr auto command = "merge";
   static const auto usage =
@@ -59,8 +59,6 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT
     std::format("{}\n{}", rstrip(description), rstrip(examples));
 
   namespace xfr = transferase;
-
-  const auto args = std::span(argv, argc);
 
   log_level_t log_level{};
   std::string methylome_dir{};
@@ -96,7 +94,7 @@ command_merge_main(int argc, char *argv[]) -> int {  // NOLINT
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
+  CLI11_PARSE(app, std::ssize(args), std::data(args));
 
   xfr::logger::instance(log_level, command);
 

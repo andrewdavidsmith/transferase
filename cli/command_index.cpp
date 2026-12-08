@@ -47,8 +47,7 @@ xfr index -v debug -x /path/to/index_directory -g hg38.fa
 #include <vector>
 
 auto
-command_index_main(int argc, char *argv[]) -> int {  // NOLINT
-  auto args = std::span(argv, argc);
+command_index_main(const std::span<char *> args) -> int {
   static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "index";
   static const auto usage =
@@ -61,7 +60,6 @@ command_index_main(int argc, char *argv[]) -> int {  // NOLINT
   namespace xfr = transferase;
 
   std::string genome_filename{};
-  // std::string index_file{};
   std::string index_directory{};
   spdlog::level::level_enum log_level{log_level_default};
 
@@ -88,7 +86,7 @@ command_index_main(int argc, char *argv[]) -> int {  // NOLINT
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
+  CLI11_PARSE(app, std::ssize(args), std::data(args));
 
   xfr::logger::instance(log_level, command);
 

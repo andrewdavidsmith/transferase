@@ -18,7 +18,6 @@ xfr list /path/to/some_directory ../relative/path
 )";
 
 #include "cli_common.hpp"
-
 #include "genome_index.hpp"
 #include "logger.hpp"  // IWYU pragma: keep
 #include "methylome.hpp"
@@ -42,7 +41,7 @@ xfr list /path/to/some_directory ../relative/path
 #include <vector>
 
 auto
-command_list_main(int argc, char *argv[]) -> int {  // NOLINT
+command_list_main(const std::span<char *> args) -> int {
   static constexpr auto command = "list";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -51,15 +50,12 @@ command_list_main(int argc, char *argv[]) -> int {  // NOLINT
   static const auto description_msg =
     std::format("{}\n{}", rstrip(description), rstrip(examples));
 
-  const auto args = std::span(argv, argc);
-
   bool verbose{false};
   bool show_only_indexes{false};
   bool show_only_methylomes{false};
   std::vector<std::string> directories;
 
   CLI::App app{about_msg};
-  // argv = app.ensure_utf8(argv);
   app.formatter(std::make_shared<transferase_formatter>());
   app.usage(usage);
   if (std::ssize(args) >= 2)
@@ -86,7 +82,7 @@ command_list_main(int argc, char *argv[]) -> int {  // NOLINT
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
+  CLI11_PARSE(app, std::ssize(args), std::data(args));
 
   std::error_code ec;
   std::vector<std::string> canonical_directories;

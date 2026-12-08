@@ -35,17 +35,17 @@ static constexpr auto app_description =
 int
 main(int argc, char *argv[]) {  // NOLINT(*-c-arrays)
   try {
-    const std::span args(argv, argc);
-
     CLI::App app{app_description};
     argv = app.ensure_utf8(argv);
     app.usage("Usage: xfr command [OPTIONS]");
     // if (argc >= 2)
     //   app.footer(description);
 
+    const auto args = std::span(argv, argc);
+
     // NOLINTBEGIN(cppcoreguidelines-avoid-magic-numbers)
     app.formatter(std::make_shared<transferase_formatter>());
-    app.get_formatter()->column_width(16);
+    app.get_formatter()->column_width(18);
     app.get_formatter()->long_option_alignment_ratio(0.2);
     // NOLINTEND(cppcoreguidelines-avoid-magic-numbers)
 
@@ -54,37 +54,34 @@ main(int argc, char *argv[]) {  // NOLINT(*-c-arrays)
     app.set_help_flag("");
 
     // clang-format off
-    // NOLINTBEGIN(*-avoid-c-arrays,cppcoreguidelines-pro-bounds-pointer-arithmetic)
     app.add_subcommand("config", "configure a client for remote queries")
-      ->callback([&]{command_config_main(argc - 1, argv + 1);});
+      ->callback([&] { command_config_main(args.subspan(1)); });
     app.add_subcommand("server-config", "generate a server config file")
-      ->callback([&]{command_server_config_main(argc - 1, argv + 1);});
+      ->callback([&] { command_server_config_main(args.subspan(1)); });
     app.add_subcommand("list", "list methylome or indexs in a directory")
-      ->callback([&]{command_list_main(argc - 1, argv + 1);});
+      ->callback([&] { command_list_main(args.subspan(1)); });
     app.add_subcommand("select", "select methylomes from those available")
-      ->callback([&]{command_select_main(argc - 1, argv + 1);});
+      ->callback([&] { command_select_main(args.subspan(1)); });
     app.add_subcommand("index", "make an index for a reference genome")
-      ->callback([&]{command_index_main(argc - 1, argv + 1);});
+      ->callback([&] { command_index_main(args.subspan(1)); });
     app.add_subcommand("format", "format a methylome file")
-      ->callback([&]{command_format_main(argc - 1, argv + 1);});
-    app.add_subcommand("check", "perform checks on methylome and index files")
-      ->callback([&]{command_check_main(argc - 1, argv + 1);});
-    app.add_subcommand("merge", "merge a set of transferase format methylomes")
-      ->callback([&]{command_merge_main(argc - 1, argv + 1);});
-    app.add_subcommand("compress", "make an transferase format methylome smaller")
-      ->callback([&]{command_compress_main(argc - 1, argv + 1);});
+      ->callback([&] { command_format_main(args.subspan(1)); });
+    app.add_subcommand("check", "check methylome and index files are valid")
+      ->callback([&] { command_check_main(args.subspan(1)); });
+    app.add_subcommand("merge", "merge a set of methylomes")
+      ->callback([&] { command_merge_main(args.subspan(1)); });
+    app.add_subcommand("compress", "make methylome files smaller")
+      ->callback([&] { command_compress_main(args.subspan(1)); });
     app.add_subcommand("query", "query methylation levels")
-      ->callback([&]{command_query_main(argc - 1, argv + 1);});
+      ->callback([&] { command_query_main(args.subspan(1)); });
     app.add_subcommand("server", "run a server to respond to lookup queries")
-      ->callback([&]{command_server_main(argc - 1, argv + 1);});
+      ->callback([&] { command_server_main(args.subspan(1)); });
     // direct options
     app.set_version_flag("--version", VERSION, "print program version")
       ->callback_priority(CLI::CallbackPriority::FirstPreHelp);
-    app.add_flag("--license", [&](auto) {
-      std::print("{}", license_text); throw CLI::Success(); },
-      "print full license")
+    app.add_flag("--license", [&](auto) { std::print("{}", license_text);
+        throw CLI::Success(); }, "print full license")
       ->callback_priority(CLI::CallbackPriority::FirstPreHelp);
-    // NOLINTEND(*-avoid-c-arrays,cppcoreguidelines-pro-bounds-pointer-arithmetic)
     // clang-format on
 
     if (std::ssize(args) == 1) {

@@ -53,8 +53,7 @@ xfr check -x index_dir -d methylome_dir
 #include <vector>
 
 auto
-command_check_main(int argc, char *argv[]) -> int {  // NOLINT
-  auto args = std::span(argv, argc);
+command_check_main(const std::span<char *> args) -> int {
   static constexpr auto log_level_default = spdlog::level::level_enum::info;
   static constexpr auto command = "check";
   static const auto usage =
@@ -103,7 +102,7 @@ command_check_main(int argc, char *argv[]) -> int {  // NOLINT
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
+  CLI11_PARSE(app, std::ssize(args), std::data(args));
 
   xfr::logger::instance(log_level, command);
 

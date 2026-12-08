@@ -26,14 +26,24 @@ Examples:
 xfr server -s localhost -d methylomes -x indexes
 )";
 
-#include "spdlog/spdlog.h"
+#include "cli_common.hpp"
+#include "logger.hpp"
+#include "request.hpp"
+#include "server.hpp"
+#include "server_config.hpp"
+#include "utilities.hpp"
+
 #include <config.h>
-#include <cstdlib>  // for EXIT_FAILURE, EXIT_SUCCESS
+
+#include "CLI11/CLI11.hpp"
+#include "spdlog/spdlog.h"
+
+#include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <iterator>
 #include <map>
-#include <memory>  // std::make_shared
+#include <memory>
 #include <print>
 #include <span>
 #include <string>
@@ -42,14 +52,6 @@ xfr server -s localhost -d methylomes -x indexes
 #include <tuple>
 #include <variant>  // IWYU pragma: keep
 #include <vector>
-
-#include "CLI11/CLI11.hpp"
-#include "cli_common.hpp"
-#include "logger.hpp"
-#include "request.hpp"
-#include "server.hpp"
-#include "server_config.hpp"
-#include "utilities.hpp"
 
 [[nodiscard]] static auto
 check_directory(const auto &dirname, std::error_code &ec) -> std::string {
@@ -73,8 +75,7 @@ check_directory(const auto &dirname, std::error_code &ec) -> std::string {
 }
 
 auto
-command_server_main(int argc, char *argv[]) -> int {  // NOLINT
-  auto args = std::span(argv, argc);
+command_server_main(const std::span<char *> args) -> int {
   static constexpr auto log_level_default = spdlog::level::level_enum::debug;
   static constexpr auto command = "server";
   static const auto usage =
@@ -134,7 +135,7 @@ command_server_main(int argc, char *argv[]) -> int {  // NOLINT
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
+  CLI11_PARSE(app, std::ssize(args), std::data(args));
 
   // Attempting to load values from config file in cfg.config_file but
   // deferring error reporting as all values might have been specified on the

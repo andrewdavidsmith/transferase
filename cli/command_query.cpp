@@ -423,7 +423,7 @@ get_methylome_names(const std::vector<std::string> &possibly_methylome_names,
 }
 
 auto
-command_query_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
+command_query_main(const std::span<char *> args) -> int {
   static constexpr auto command = "query";
   static constexpr auto max_bin_window_step = 1'000'000;
   static const auto usage = std::format("Usage: xfr {} [options]", command);
@@ -431,8 +431,6 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     std::format("xfr {}: {}", rstrip(command), rstrip(about));
   static const auto description_msg =
     std::format("{}\n{}", rstrip(description), rstrip(examples));
-
-  auto args = std::span(argv, argc);
 
   xfr::client_config cfg;
 
@@ -571,7 +569,7 @@ command_query_main(int argc, char *argv[]) -> int {  // NOLINT(*-c-arrays)
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
+  CLI11_PARSE(app, std::ssize(args), std::data(args));
 
   xfr::logger::instance(cfg.log_level, command);
 

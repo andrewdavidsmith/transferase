@@ -1297,7 +1297,7 @@ register_signals() {
 }
 
 auto
-command_select_main(int argc, char *argv[]) -> int {  // NOLINT
+command_select_main(const std::span<char *> args) -> int {
   static constexpr auto command = "select";
   static const auto usage =
     std::format("Usage: xfr {} [options]", rstrip(command));
@@ -1305,8 +1305,6 @@ command_select_main(int argc, char *argv[]) -> int {  // NOLINT
     std::format("xfr {}: {}", rstrip(command), rstrip(about));
   static const auto description_msg =
     std::format("{}\n{}", rstrip(description), rstrip(examples));
-
-  const auto args = std::span(argv, argc);
 
   std::string input_file;
   std::string genome_name;
@@ -1344,7 +1342,7 @@ command_select_main(int argc, char *argv[]) -> int {  // NOLINT
     std::println("{}", app.help());
     return EXIT_SUCCESS;
   }
-  CLI11_PARSE(app, std::ssize(args), app.ensure_utf8(std::data(args)));
+  CLI11_PARSE(app, std::ssize(args), std::data(args));
 
   try {
     using transferase::client_config;
@@ -1424,7 +1422,7 @@ command_select_main(int argc, char *argv[]) -> int {  // NOLINT
 #include <span>   // NOLINT(build/include)
 
 auto
-command_select_main(int, char **) -> int {
+command_select_main(const std::span<char *>) -> int {
   std::println("the 'select' command was not built");
   return EXIT_SUCCESS;
 }
