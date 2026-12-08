@@ -20,6 +20,7 @@
 #include <numeric>
 #include <ranges>
 #include <regex>
+#include <span>
 #include <string>
 #include <string_view>
 #include <tuple>
