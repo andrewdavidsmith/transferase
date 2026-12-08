@@ -19,6 +19,10 @@
 #include <utility>  // for std::move
 #include <vector>
 
+#ifdef UNIT_TEST
+#include <system_error>
+#endif
+
 namespace transferase {
 
 template <typename level_element_type> struct level_container {
