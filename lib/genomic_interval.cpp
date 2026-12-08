@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT; Copyright 2026 Andrew D Smith
 
 #include "genomic_interval.hpp"
-#include "genomic_interval_impl.hpp"
-
 #include "genome_index.hpp"
 #include "genome_index_metadata.hpp"
+#include "genomic_interval_impl.hpp"
 
 #include <algorithm>
 #include <cerrno>
@@ -12,8 +11,8 @@
 #include <fstream>
 #include <iterator>
 #include <ranges>
-#include <span>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -115,9 +114,8 @@ genomic_interval::are_sorted(
   };
 
   bool is_sorted = true;
-  for (const auto &intervals_for_chrom :
-       intervals | std::views::chunk_by(same_chrom)) {
-    for (std::uint32_t prev_start{0}; const auto g : intervals_for_chrom) {
+  for (const auto &by_chrom : intervals | std::views::chunk_by(same_chrom)) {
+    for (std::uint32_t prev_start{0}; const auto g : by_chrom) {
       is_sorted = is_sorted && (prev_start <= g.start);
       prev_start = g.start;
     }

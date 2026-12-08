@@ -57,6 +57,7 @@ xfr config -c ./local_server_config --download none \
 #include <string_view>
 #include <system_error>
 #include <tuple>
+#include <utility>  // for std::move
 #include <variant>  // IWYU pragma: keep
 #include <vector>
 

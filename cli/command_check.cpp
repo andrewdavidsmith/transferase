@@ -29,6 +29,7 @@ xfr check -x index_dir -d methylome_dir
 #include "cli_common.hpp"
 #include "genome_index.hpp"
 #include "genome_index_set.hpp"
+#include "level_element.hpp"
 #include "logger.hpp"
 #include "macos_helper.hpp"
 #include "metadata_is_consistent.hpp"
@@ -49,7 +50,6 @@ xfr check -x index_dir -d methylome_dir
 #include <string_view>
 #include <system_error>
 #include <tuple>
-#include <variant>
 #include <vector>
 
 auto

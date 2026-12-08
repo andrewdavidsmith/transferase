@@ -3,18 +3,19 @@
 #ifndef LIB_LEVEL_CONTAINER_HPP_
 #define LIB_LEVEL_CONTAINER_HPP_
 
+#ifdef UNIT_TEST
 #include "level_element.hpp"
+#endif
 
 #include <algorithm>
 #include <cassert>
-#include <concepts>  // for std::integral
-#include <cstddef>   // for std::size_t
+#include <concepts>
+#include <cstddef>
 #include <cstdint>
-#include <initializer_list>  // for std::begin, std::end
-#include <iterator>          // for std::size, std::cbegin, std::cend
+#include <initializer_list>
+#include <iterator>
 #include <ranges>
 #include <string>
-#include <system_error>
 #include <utility>  // for std::move
 #include <vector>
 

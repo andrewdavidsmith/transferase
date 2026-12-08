@@ -37,6 +37,7 @@ xfr server-config -c a_server_config_dir \
 #include "utilities.hpp"
 
 #include "CLI11/CLI11.hpp"
+#include "spdlog/spdlog.h"  // for spdlog::level::level_enum
 
 #include <cstdlib>
 #include <filesystem>
