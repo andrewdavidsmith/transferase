@@ -66,6 +66,7 @@ genome_index_metadata::get_n_cpgs_chrom() const noexcept
 #if __cpp_lib_shift >= 202202L
   std::ranges::shift_left(n_cpgs_chrom, 1);
 #else
+  // NOLINTNEXTLINE(modernize-use-ranges)
   std::shift_left(std::begin(n_cpgs_chrom), std::end(n_cpgs_chrom), 1);
 #endif
   n_cpgs_chrom.resize(std::size(n_cpgs_chrom) - 1);
