@@ -20,7 +20,7 @@ static constexpr auto app_description =
 #include <config.h>
 #include <license.h>
 
-#include <CLI11/CLI11.hpp>
+#include "CLI11/CLI11.hpp"
 
 #include <cstdlib>
 #include <exception>
@@ -30,6 +30,7 @@ static constexpr auto app_description =
 #include <print>
 #include <span>
 #include <string>
+#include <type_traits>  // for std::remove_reference_t
 #include <vector>
 
 int
