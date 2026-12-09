@@ -20,6 +20,56 @@ jobs:
       - name: Configure, build and package
         env:
           SCRIPT: |
+            # MbedTLS
+            cd /workspace
+            export MBEDTLS_ROOT=$(pwd)/mbedtls && \
+            mkdir -p external && cd external && \
+            git clone --recursive https://github.com/Mbed-TLS/mbedtls.git && \
+            cd mbedtls && \
+            python3 -m venv .venv && \
+            . .venv/bin/activate && \
+            pip install jinja2 jsonschema && \
+            cmake -B build \
+            -DCMAKE_POSITION_INDEPENDENT_CODE=on \
+            -DENABLE_TESTING=off \
+            -DENABLE_PROGRAMS=off \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_BUILD_TYPE=Release && \
+            cmake --build build -j4 && \
+            cmake --install build --prefix=${MBEDTLS_ROOT} && \
+            deactivate
+            # Curl
+            cd /workspace
+            mkdir -p external && cd external && \
+            export CURL_ROOT=$(pwd)/curl && \
+            mkdir -p external && cd external && \
+            git clone https://github.com/curl/curl.git && \
+            cd curl && \
+            cmake -B build \
+            -DCURL_ZLIB=off \
+            -DCURL_ZSTD=off \
+            -DCURL_BROTLI=off \
+            -DCURL_USE_MBEDTLS=on \
+            -DMBEDTLS_INCLUDE_DIR=${MBEDTLS_ROOT}/include \
+            -DMBEDTLS_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedtls.a \
+            -DMBEDX509_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedx509.a \
+            -DMBEDCRYPTO_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedcrypto.a \
+            -DMBEDTLS_USE_STATIC_LIBS=on \
+            -DCURL_USE_LIBPSL=off \
+            -DCURL_USE_LIBSSH2=off \
+            -DUSE_NGHTTP2=off \
+            -DUSE_LIBIDN2=off \
+            -DCURL_DISABLE_LDAP=on \
+            -DBUILD_STATIC_LIBS=on \
+            -DBUILD_SHARED_LIBS=off \
+            -DBUILD_CURL_EXE=off \
+            -DCURL_BUILD_TESTING=off \
+            -DBUILD_MISC_DOCS=off \
+            -DBUILD_LIBCURL_DOCS=off \
+            -DENABLE_CURL_MANUAL=off \
+            -DCMAKE_BUILD_TYPE=Release && \
+            cmake --build build -j4 && \
+            cmake --install build --prefix=${CURL_ROOT}
             cd /workspace
             cmake -B build \
             -DCMAKE_VERBOSE_MAKEFILE=on \
