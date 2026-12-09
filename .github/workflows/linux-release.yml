@@ -74,6 +74,9 @@ jobs:
             cmake -B build \
             -DCMAKE_VERBOSE_MAKEFILE=on \
             -DCMAKE_CXX_COMPILER=g++ \
+            -DCURL_ROOT=${CURL_ROOT} \
+            -DUSE_MBEDTLS=on \
+            -DMBEDTLS_ROOT=${MBEDTLS_ROOT} \
             -DUSE_XTERM=on \
             -DPACKAGE=on \
             -DCMAKE_BUILD_TYPE=Release
