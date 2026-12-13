@@ -20,6 +20,7 @@ jobs:
       - name: Configure, build and package
         env:
           SCRIPT: |
+            cd /workspace
             cmake -B build \
             -DCMAKE_VERBOSE_MAKEFILE=on \
             -DCMAKE_CXX_COMPILER=g++ \
