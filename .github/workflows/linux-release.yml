@@ -10,7 +10,7 @@ jobs:
   linux-releases:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Start docker container
         # Pull the container, run it in detached mode, mount the workspace
         run: |
@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Upload the packages
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: transferase-${{ steps.get-vn.outputs.vn }}-Linux
           path: build/transferase-${{ steps.get-vn.outputs.vn }}-Linux.*
