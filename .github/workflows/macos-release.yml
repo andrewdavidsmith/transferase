@@ -192,6 +192,8 @@ jobs:
           path: binaries
           pattern: transferase-*
           merge-multiple: false
+      - name: Display structure of downloaded files
+        run: ls -R binaries
       - name: Create universal binaries
         run: |
           lipo -create \
