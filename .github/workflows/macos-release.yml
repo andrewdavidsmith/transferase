@@ -85,7 +85,7 @@ jobs:
           -DENABLE_CURL_MANUAL=off \
           -DCMAKE_BUILD_TYPE=Release && \
           cmake --build build -j4 && \
-          cmake --install build --prefix=${CURL_ROOT}
+          cmake --install build --prefix=${LIBCURL_ROOT}
       - name: Build ncurses
         run: |
           # Get the source and make a build dir
