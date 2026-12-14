@@ -5,10 +5,13 @@ on:
 
 env:
   NCURSES_VERSION: 6.5
-  OPENSSL_VERSION: 3.4.0
   LIBICONV_VERSION: 1.19
   CC: gcc-15
   CXX: g++-15
+  LIBNCURSES_ROOT: /tmp/libncurses_custom
+  LIBDEFLATE_ROOT: /tmp/libdeflate_custom
+  LIBCURL_ROOT: /tmp/libcurl_custom
+  MBEDTLS_ROOT: /tmp/mbedtls_custom
 
 jobs:
   build-macos-releases:
@@ -36,23 +39,52 @@ jobs:
           -DCMAKE_VERBOSE_MAKEFILE=on \
           -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j4
-          sudo cmake --install build --prefix=/tmp/libdeflate_custom
-      - name: Build openssl
+          sudo cmake --install build --prefix=${LIBDEFLATE_ROOT}
+      - name: Build MBedTLS
         run: |
-          # Get the source and make a build dir
-          cd /tmp
-          wget -nv https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz
-          tar -xf openssl-${OPENSSL_VERSION}.tar.gz
-          cd openssl-${OPENSSL_VERSION}
-          mkdir build && cd build
-          # Configure with all those options...
-          cat ${GITHUB_WORKSPACE}/data/openssl_options.txt | \
-          xargs ../Configure --prefix=/tmp/openssl_custom CC=gcc-14 CXX=g++-14
-          # Build the library
-          make -j4 \
-          CFLAGS="-Wall -Os -fomit-frame-pointer -ffunction-sections -fdata-sections -mmacosx-version-min=13" \
-          CXXFLAGS="-Wall -Os -fomit-frame-pointer -ffunction-sections -fdata-sections -mmacosx-version-min=13"
-          make install
+          git clone --recursive https://github.com/Mbed-TLS/mbedtls.git && \
+          cd mbedtls && \
+          python3 -m venv .venv && \
+          . .venv/bin/activate && \
+          pip install jinja2 jsonschema && \
+          cmake -B build \
+          -DCMAKE_POSITION_INDEPENDENT_CODE=on \
+          -DENABLE_TESTING=off \
+          -DENABLE_PROGRAMS=off \
+          -DCMAKE_C_COMPILER=${CC} \
+          -DCMAKE_BUILD_TYPE=Release && \
+          cmake --build build -j4 && \
+          cmake --install build --prefix=${MBEDTLS_ROOT} && \
+          deactivate
+      - name: Build Curl
+        run: |
+          git clone https://github.com/curl/curl.git && \
+          cd curl && \
+          cmake -B build \
+          -DCURL_ZLIB=off \
+          -DCURL_ZSTD=off \
+          -DCURL_BROTLI=off \
+          -DCURL_USE_MBEDTLS=on \
+          -DMBEDTLS_INCLUDE_DIR=${MBEDTLS_ROOT}/include \
+          -DMBEDTLS_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedtls.a \
+          -DMBEDX509_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedx509.a \
+          -DMBEDCRYPTO_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedcrypto.a \
+          -DMBEDTLS_USE_STATIC_LIBS=on \
+          -DCURL_USE_LIBPSL=off \
+          -DCURL_USE_LIBSSH2=off \
+          -DUSE_NGHTTP2=off \
+          -DUSE_LIBIDN2=off \
+          -DCURL_DISABLE_LDAP=on \
+          -DBUILD_STATIC_LIBS=on \
+          -DBUILD_SHARED_LIBS=off \
+          -DBUILD_CURL_EXE=off \
+          -DCURL_BUILD_TESTING=off \
+          -DBUILD_MISC_DOCS=off \
+          -DBUILD_LIBCURL_DOCS=off \
+          -DENABLE_CURL_MANUAL=off \
+          -DCMAKE_BUILD_TYPE=Release && \
+          cmake --build build -j4 && \
+          cmake --install build --prefix=${CURL_ROOT}
       - name: Build ncurses
         run: |
           # Get the source and make a build dir
@@ -68,15 +100,15 @@ jobs:
           --without-gpm \
           --without-cxx-binding \
           --disable-widec \
-          --prefix=/tmp/ncurses_custom \
-          CC=gcc-14 \
-          CXX=g++-14
+          --prefix=${LIBCURL_ROOT} \
+          CC=${CC} \
+          CXX=${CXX}
           # Copy the fallback defs into place
           cp ${GITHUB_WORKSPACE}/data/fallback.c ncurses
           # Build and install
           make -j4 \
-          CC=gcc-14 \
-          CXX=g++-14 \
+          CC=${CC} \
+          CXX=${CXX} \
           CFLAGS="-Wall -O2 -DNDEBUG -ffunction-sections -fdata-sections -mmacosx-version-min=13" \
           CXXFLAGS="-Wall -O2 -DNDEBUG -ffunction-sections -fdata-sections -mmacosx-version-min=13"
           make install
@@ -86,7 +118,6 @@ jobs:
         # libiconv_open vs. iconv_open)
         run: |
           # Get the source and make a build dir
-          cd /tmp
           wget -nv https://ftp.gnu.org/pub/gnu/libiconv/libiconv-${LIBICONV_VERSION}.tar.gz
           tar -xf libiconv-${LIBICONV_VERSION}.tar.gz
           cd libiconv-${LIBICONV_VERSION}
@@ -95,7 +126,7 @@ jobs:
           sed -i.1 "s/^\(\#define iconv[^ \t]*[ \t]*libiconv\)/\/\/ \1/g" include/iconv.h.in
           mkdir build && cd build
           # Configure, build and install
-          ../configure --enable-static --prefix=/tmp/libiconv_custom CC=${CC} CXX=${CXX}
+          ../configure --enable-static --prefix=${LIBICONV_ROOT} CC=${CC} CXX=${CXX}
           make -j4 \
           CC=${CC} \
           CXX=${CXX} \
@@ -104,19 +135,19 @@ jobs:
           make install-lib
           # Remove the dynamic libs because find_package(Iconv) doesn't respect
           # instruction to use static libs
-          rm /tmp/libiconv_custom/lib/*.dylib /tmp/libiconv_custom/lib/*.la
+          rm ${LIBICONV_ROOT}/lib/*.dylib ${LIBICONV_ROOT}/lib/*.la
       - name: Configure transferase
         run: |
           cmake -B build \
           -DCMAKE_VERBOSE_MAKEFILE=on \
           -DCMAKE_OSX_DEPLOYMENT_TARGET=13 \
-          -DCMAKE_PREFIX_PATH="/tmp/libdeflate_custom;/tmp/ncurses_custom;/tmp/openssl_custom" \
+          -DCMAKE_PREFIX_PATH="${LIBDEFLATE_ROOT};${LIBNCURSES_ROOT}" \
           -DCMAKE_CXX_FLAGS="-I$(brew --prefix)/include" \
           -DCMAKE_EXE_LINKER_FLAGS="-L$(brew --prefix)/lib" \
           -DZLIB_LIBRARY=$(brew --prefix zlib)/lib/libz.a \
-          -DIconv_ROOT="/tmp/libiconv_custom" \
+          -DIconv_ROOT="${LIBICONV_ROOT}" \
           -DUSE_XTERM=on \
-          -DCMAKE_CXX_COMPILER=g++-14 \
+          -DCMAKE_CXX_COMPILER=${CXX} \
           -DPACKAGE=on \
           -DCMAKE_BUILD_TYPE=Release
       - name: Get version number
