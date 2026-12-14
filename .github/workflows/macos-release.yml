@@ -192,12 +192,10 @@ jobs:
           path: binaries
           pattern: transferase-*
           merge-multiple: false
-      - name: Display structure of downloaded files
-        run: ls -R binaries
       - name: Create universal binaries
         run: |
           lipo -create \
-          binaries/transferase-*/xfr_* \
+          binaries/xfr_* \
           -output build/cli/xfr
       - name: Prevent CPack regen
         run: |
