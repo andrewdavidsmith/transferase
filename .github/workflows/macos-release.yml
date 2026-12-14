@@ -11,7 +11,7 @@ env:
   LIBNCURSES_ROOT: /tmp/libncurses_custom
   LIBDEFLATE_ROOT: /tmp/libdeflate_custom
   LIBCURL_ROOT: /tmp/libcurl_custom
-  MBEDTLS_ROOT: /tmp/mbedtls_custom
+  LIBMBEDTLS_ROOT: /tmp/mbedtls_custom
   LIBICONV_ROOT: /tmp/libiconv_custom
 
 jobs:
@@ -55,7 +55,7 @@ jobs:
           -DCMAKE_C_COMPILER=${CC} \
           -DCMAKE_BUILD_TYPE=Release && \
           cmake --build build -j4 && \
-          cmake --install build --prefix=${MBEDTLS_ROOT} && \
+          cmake --install build --prefix=${LIBMBEDTLS_ROOT} && \
           deactivate
       - name: Build Curl
         run: |
@@ -66,10 +66,10 @@ jobs:
           -DCURL_ZSTD=off \
           -DCURL_BROTLI=off \
           -DCURL_USE_MBEDTLS=on \
-          -DMBEDTLS_INCLUDE_DIR=${MBEDTLS_ROOT}/include \
-          -DMBEDTLS_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedtls.a \
-          -DMBEDX509_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedx509.a \
-          -DMBEDCRYPTO_LIBRARY=${MBEDTLS_ROOT}/lib/libmbedcrypto.a \
+          -DMBEDTLS_INCLUDE_DIR=${LIBMBEDTLS_ROOT}/include \
+          -DMBEDTLS_LIBRARY=${LIBMBEDTLS_ROOT}/lib/libmbedtls.a \
+          -DMBEDX509_LIBRARY=${LIBMBEDTLS_ROOT}/lib/libmbedx509.a \
+          -DMBEDCRYPTO_LIBRARY=${LIBMBEDTLS_ROOT}/lib/libmbedcrypto.a \
           -DMBEDTLS_USE_STATIC_LIBS=on \
           -DCURL_USE_LIBPSL=off \
           -DCURL_USE_LIBSSH2=off \
@@ -101,7 +101,7 @@ jobs:
           --without-gpm \
           --without-cxx-binding \
           --disable-widec \
-          --prefix=${LIBCURL_ROOT} \
+          --prefix=${LIBNCURSES_ROOT} \
           CC=${CC} \
           CXX=${CXX}
           # Copy the fallback defs into place
@@ -143,11 +143,15 @@ jobs:
           -DCMAKE_VERBOSE_MAKEFILE=on \
           -DCMAKE_OSX_DEPLOYMENT_TARGET=13 \
           -DUSE_MBEDTLS=on \
-          -DCMAKE_PREFIX_PATH="${LIBDEFLATE_ROOT};${LIBNCURSES_ROOT}" \
+          -DCMAKE_PREFIX_PATH="${LIBDEFLATE_ROOT};${LIBICONV_ROOT};${LIBNCURSES_ROOT};${LIBCURL_ROOT};${LIBMBEDTLS_ROOT}" \
           -DCMAKE_CXX_FLAGS="-I$(brew --prefix)/include" \
           -DCMAKE_EXE_LINKER_FLAGS="-L$(brew --prefix)/lib" \
           -DZLIB_LIBRARY=$(brew --prefix zlib)/lib/libz.a \
           -DIconv_ROOT="${LIBICONV_ROOT}" \
+          -DCurses_ROOT="${LIBNCURSES_ROOT}" \
+          -DLIBDEFLATE_ROOT="${LIBDEFLATE_ROOT}" \
+          -DMBEDTLS_ROOT="${LIBMBEDTLS_ROOT}" \
+          -DCURL_ROOT="${LIBCURL_ROOT}" \
           -DUSE_XTERM=on \
           -DCMAKE_CXX_COMPILER=${CXX} \
           -DPACKAGE=on \
