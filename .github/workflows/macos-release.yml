@@ -12,6 +12,7 @@ env:
   LIBDEFLATE_ROOT: /tmp/libdeflate_custom
   LIBCURL_ROOT: /tmp/libcurl_custom
   MBEDTLS_ROOT: /tmp/mbedtls_custom
+  LIBICONV_ROOT: /tmp/libiconv_custom
 
 jobs:
   build-macos-releases:
@@ -141,6 +142,7 @@ jobs:
           cmake -B build \
           -DCMAKE_VERBOSE_MAKEFILE=on \
           -DCMAKE_OSX_DEPLOYMENT_TARGET=13 \
+          -DUSE_MBEDTLS=on \
           -DCMAKE_PREFIX_PATH="${LIBDEFLATE_ROOT};${LIBNCURSES_ROOT}" \
           -DCMAKE_CXX_FLAGS="-I$(brew --prefix)/include" \
           -DCMAKE_EXE_LINKER_FLAGS="-L$(brew --prefix)/lib" \
